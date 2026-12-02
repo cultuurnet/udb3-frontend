@@ -229,9 +229,35 @@ pipeline {
             environment {
                 APPLICATION_ENVIRONMENT = 'production'
             }
-            steps {
-                publishAptlySnapshot snapshotName: "${env.REPOSITORY_NAME}-${env.PIPELINE_VERSION}", publishTarget: "${env.REPOSITORY_NAME}-${env.APPLICATION_ENVIRONMENT}", distributions: ['focal', 'noble']
-                triggerDeployment nodeName: 'uitdatabank-web-prod02', timeout: 600
+            stages {
+                stage('Publish snapshot / promote docker image') {
+                    parallel {
+                        stage('Publish snapshot') {
+                            steps {
+                                publishAptlySnapshot snapshotName: "${env.REPOSITORY_NAME}-${env.PIPELINE_VERSION}", publishTarget: "${env.REPOSITORY_NAME}-${env.APPLICATION_ENVIRONMENT}", distributions: ['focal', 'noble']
+                            }
+                        }
+                        stage('Promote docker image') {
+                            steps {
+                                promoteDockerImage repository: env.ECR_REPOSITORY, sourceTag: env.PIPELINE_VERSION, targetTag: env.APPLICATION_ENVIRONMENT
+                            }
+                        }
+                    }
+                }
+                stage('Deploy') {
+                    parallel {
+                        stage('Deploy to web node') {
+                            steps {
+                                triggerDeployment nodeName: 'uitdatabank-web-prod02', timeout: 600
+                            }
+                        }
+                        stage('Deploy to frontend node (docker)') {
+                            steps {
+                                triggerDeployment nodeName: 'uitdatabank-frontend-docker-prod01', timeout: 600
+                            }
+                        }
+                    }
+                }
             }
             post {
                 always {
