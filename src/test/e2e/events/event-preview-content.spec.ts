@@ -28,6 +28,7 @@ const dummyEvent = {
   bookingUrlLabel: 'buy',
   bookingUrlLabelText:
     nl.create.additionalInformation.booking_info.url_type_labels.buy,
+  bookingAvailabilityStatus: nl.bookingAvailability.available,
   imageDescription: 'Testafbeelding beschrijving',
   imageCopyright: 'Test copyright',
   faqQuestion: 'Wat zijn de openingsuren?',
@@ -430,12 +431,15 @@ test.describe.serial('Event Preview Booking Info - Single Date', () => {
     ).locator('td:nth-child(2)');
   });
 
-  test('shows booking info card with link', async () => {
+  test('shows booking info card with link and availability status', async () => {
     await expect(bookingInfoCell.first()).toContainText(dummyEvent.bookingUrl);
     await expect(
       bookingInfoCell
         .first()
         .getByRole('link', { name: dummyEvent.bookingUrlLabelText }),
     ).toBeVisible();
+    await expect(bookingInfoCell.first()).toContainText(
+      dummyEvent.bookingAvailabilityStatus,
+    );
   });
 });
