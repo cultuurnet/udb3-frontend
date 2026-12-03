@@ -313,8 +313,6 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
       await setWaitingListUrl(page, `#subevent-${index}-waiting-list-url`, url);
     }
 
-    // Delete the middle subEvent without reloading, so the PUT must preserve
-    // the survivors' waiting list urls by matching each on its start date.
     const calendarPut = waitForCalendarPut(page);
     await dayRows(page)
       .nth(1)
