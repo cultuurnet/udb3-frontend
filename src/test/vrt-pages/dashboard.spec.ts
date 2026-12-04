@@ -6,4 +6,9 @@ screenshotPages([
     path: '/dashboard',
     fitContent: true,
   },
+  {
+    title: 'dashboard places overview',
+    path: '/dashboard?tab=places',
+    fitContent: true,
+  },
 ]);
