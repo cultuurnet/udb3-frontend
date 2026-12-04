@@ -48,6 +48,11 @@ const waitForSubEventsPatch = (page: Page) =>
       response.request().method() === 'PATCH',
   );
 
+const ticketmaticHost =
+  process.env.NEXT_PUBLIC_TICKETMATIC_RESERVATION_LINK_HOSTS?.split(
+    ',',
+  )[0]?.trim();
+
 const waitForCalendarPut = (page: Page) =>
   page.waitForResponse(
     (response) =>
@@ -387,5 +392,56 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
 
     await expect(page.locator('#subevent-1-waiting-list-url')).toHaveCount(0);
     await expect(page.locator('#offer-waiting-list-url')).toHaveValue(urls[0]);
+  });
+});
+
+test.describe('Ticketmatic reservation link', () => {
+  test.skip(
+    !ticketmaticHost,
+    'NEXT_PUBLIC_TICKETMATIC_RESERVATION_LINK_HOSTS is not set',
+  );
+
+  const setReservationLink = async (page: Page, url: string) => {
+    const patch = waitForSubEventsPatch(page);
+    await page.locator('#offer-link').fill(url);
+    await page.locator('#offer-link').blur();
+    await patch;
+  };
+
+  test('disables status and waiting list of a single-date event', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    const url = `https://${ticketmaticHost}/event/${Date.now()}`;
+
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+
+    await setReservationLink(page, url);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#offer-link')).toHaveValue(url);
+    await expect(page.locator('#offer-status')).toBeDisabled();
+    await expect(page.locator('#offer-waiting-list-url')).toBeDisabled();
+  });
+
+  test('keeps status and waiting list enabled for other links', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+
+    await setReservationLink(page, faker.internet.url());
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#offer-status')).toBeEnabled();
+    await expect(page.locator('#offer-waiting-list-url')).toBeEnabled();
   });
 });
