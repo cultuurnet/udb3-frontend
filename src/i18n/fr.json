@@ -453,6 +453,10 @@
         "link": "Lien",
         "reservation_link": "Lien vers la page de réservation",
         "waiting_list_url": "Lien vers la liste d'attente",
+        "link_mode": {
+          "same": "J'utilise le même lien pour toutes les dates",
+          "separate": "J'utilise des liens différents par date"
+        },
         "managed_by_ticketmatic": "La disponibilité et la liste d'attente sont gérées par Ticketmatic.",
         "ticketmatic_confirm": {
           "title": "Enregistrer le lien Ticketmatic ?",

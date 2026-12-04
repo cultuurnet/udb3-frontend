@@ -474,6 +474,10 @@
         "link": "Link",
         "reservation_link": "Link naar reservatiepagina",
         "waiting_list_url": "Link naar wachtlijst",
+        "link_mode": {
+          "same": "Ik gebruik dezelfde link voor alle data",
+          "separate": "Ik gebruik aparte links per datum"
+        },
         "managed_by_ticketmatic": "De beschikbaarheid en wachtlijst worden beheerd door Ticketmatic.",
         "ticketmatic_confirm": {
           "title": "Ticketmatic-link opslaan?",

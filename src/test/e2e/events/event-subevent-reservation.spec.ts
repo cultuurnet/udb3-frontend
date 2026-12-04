@@ -41,6 +41,14 @@ const test = base.extend<TestFixtures>({
 const openReservationTab = (page: Page) =>
   page.getByRole('tab', { name: 'Reservatie' }).click();
 
+const sameLinksRadio = (page: Page) =>
+  page.getByRole('radio', { name: 'Ik gebruik dezelfde link voor alle data' });
+
+const separateLinksRadio = (page: Page) =>
+  page.getByRole('radio', { name: 'Ik gebruik aparte links per datum' });
+
+const chooseSeparateLinks = (page: Page) => separateLinksRadio(page).check();
+
 const waitForSubEventsPatch = (page: Page) =>
   page.waitForResponse(
     (response) =>
@@ -174,6 +182,7 @@ test.describe('Multiple-date event reservation', () => {
 
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await expect(page.locator('#offer-link')).toHaveCount(0);
 
@@ -194,6 +203,7 @@ test.describe('Multiple-date event reservation', () => {
 
     await page.reload();
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     for (const [index, url] of urls.entries()) {
       await expect(page.locator(`#subevent-${index}-link`)).toHaveValue(url);
@@ -209,6 +219,7 @@ test.describe('Multiple-date event reservation', () => {
 
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     for (const [index, url] of urls.entries()) {
       await setWaitingListUrl(page, `#subevent-${index}-waiting-list-url`, url);
@@ -216,6 +227,7 @@ test.describe('Multiple-date event reservation', () => {
 
     await page.reload();
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     for (const [index, url] of urls.entries()) {
       await expect(
@@ -231,6 +243,7 @@ test.describe('Multiple-date event reservation', () => {
   }) => {
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await setWaitingListUrl(
       page,
@@ -249,6 +262,7 @@ test.describe('Multiple-date event reservation', () => {
 
     await page.reload();
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await expect(page.locator('#subevent-0-waiting-list-url')).toHaveValue('');
   });
@@ -260,6 +274,7 @@ test.describe('Multiple-date event reservation', () => {
   }) => {
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await page.locator('#subevent-0-waiting-list-url').fill('not-a-url');
     await page.locator('#subevent-0-waiting-list-url').blur();
@@ -268,8 +283,119 @@ test.describe('Multiple-date event reservation', () => {
 
     await page.reload();
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await expect(page.locator('#subevent-0-waiting-list-url')).toHaveValue('');
+  });
+});
+
+test.describe('Same link for all dates', () => {
+  test('saves the link and waiting list url on every date', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    const url = faker.internet.url();
+    const waitingListUrl = faker.internet.url();
+
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+
+    await expect(sameLinksRadio(page)).toBeChecked();
+    await expect(page.locator('#subevent-0-link')).toHaveCount(0);
+
+    await page.locator('#all-dates-link').fill(url);
+    const linkPatch = waitForSubEventsPatch(page);
+    await page.locator('#all-dates-link').blur();
+    const linkRequest = (await linkPatch).request();
+
+    expect(linkRequest.postDataJSON()).toEqual([
+      expect.objectContaining({
+        id: 0,
+        bookingInfo: expect.objectContaining({ url }),
+      }),
+      expect.objectContaining({
+        id: 1,
+        bookingInfo: expect.objectContaining({ url }),
+      }),
+    ]);
+
+    const waitingListRequest = await setWaitingListUrl(
+      page,
+      '#all-dates-waiting-list-url',
+      waitingListUrl,
+    );
+
+    expect(waitingListRequest.postDataJSON()).toEqual([
+      { id: 0, bookingAvailability: { type: 'Available', waitingListUrl } },
+      { id: 1, bookingAvailability: { type: 'Available', waitingListUrl } },
+    ]);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(sameLinksRadio(page)).toBeChecked();
+    await expect(page.locator('#all-dates-link')).toHaveValue(url);
+    await expect(page.locator('#all-dates-waiting-list-url')).toHaveValue(
+      waitingListUrl,
+    );
+
+    await chooseSeparateLinks(page);
+
+    for (const index of [0, 1]) {
+      await expect(page.locator(`#subevent-${index}-link`)).toHaveValue(url);
+      await expect(
+        page.locator(`#subevent-${index}-waiting-list-url`),
+      ).toHaveValue(waitingListUrl);
+    }
+  });
+
+  test('keeps a status per date', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+
+    const patch = waitForSubEventsPatch(page);
+    await page.locator('#subevent-1-status').selectOption('Unavailable');
+    const request = (await patch).request();
+
+    expect(request.postDataJSON()).toEqual([
+      { id: 1, bookingAvailability: { type: 'Unavailable' } },
+    ]);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(sameLinksRadio(page)).toBeChecked();
+    await expect(page.locator('#subevent-0-status')).toHaveValue('Available');
+    await expect(page.locator('#subevent-1-status')).toHaveValue('Unavailable');
+  });
+
+  test('opens with separate links when the dates have different links', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    const url = faker.internet.url();
+
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    await page.locator('#subevent-0-link').fill(url);
+    const patch = waitForSubEventsPatch(page);
+    await page.locator('#subevent-0-link').blur();
+    await patch;
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(separateLinksRadio(page)).toBeChecked();
+    await expect(page.locator('#subevent-0-link')).toHaveValue(url);
+    await expect(page.locator('#subevent-1-link')).toHaveValue('');
   });
 });
 
@@ -313,6 +439,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
 
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await setWaitingListUrl(page, '#subevent-0-waiting-list-url', url);
 
@@ -328,6 +455,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
 
     await page.reload();
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await expect(page.locator('#subevent-0-waiting-list-url')).toHaveValue(url);
   });
@@ -339,6 +467,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
   }) => {
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await setWaitingListUrl(
       page,
@@ -359,6 +488,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
 
     await page.reload();
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await expect(page.locator('#subevent-0-waiting-list-url')).toHaveValue('');
   });
@@ -384,6 +514,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
 
     await page.goto(`${baseURL}/events/${eventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     for (const [index, url] of urls.entries()) {
       await setWaitingListUrl(page, `#subevent-${index}-waiting-list-url`, url);
@@ -398,6 +529,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
 
     await page.reload();
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     await expect(page.locator('#subevent-2-waiting-list-url')).toHaveCount(0);
     await expect(page.locator('#subevent-0-waiting-list-url')).toHaveValue(
@@ -417,6 +549,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
 
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
+    await chooseSeparateLinks(page);
 
     for (const [index, url] of urls.entries()) {
       await setWaitingListUrl(page, `#subevent-${index}-waiting-list-url`, url);
@@ -485,7 +618,34 @@ test.describe('Ticketmatic reservation link', () => {
     await expect(page.locator('#offer-waiting-list-url')).toBeDisabled();
   });
 
-  test('disables status and waiting list of that date only on a multiple-date event', async ({
+  test('disables status and waiting list of only the date with a Ticketmatic link', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    const url = ticketmaticUrl();
+
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    await page.locator('#subevent-0-link').fill(url);
+    const patch = waitForSubEventsPatch(page);
+    await page.locator('#subevent-0-link').blur();
+    await patch;
+
+    await page.reload();
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    await expect(page.locator('#subevent-0-link')).toHaveValue(url);
+    await expect(page.locator('#subevent-0-status')).toBeDisabled();
+    await expect(page.locator('#subevent-0-waiting-list-url')).toBeDisabled();
+    await expect(page.locator('#subevent-1-status')).toBeEnabled();
+    await expect(page.locator('#subevent-1-waiting-list-url')).toBeEnabled();
+  });
+
+  test('disables the waiting list url and every status when all dates share a Ticketmatic link', async ({
     page,
     baseURL,
     multipleEventId,
@@ -495,19 +655,18 @@ test.describe('Ticketmatic reservation link', () => {
     await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
     await openReservationTab(page);
 
-    await page.locator('#subevent-0-link').fill(url);
+    await page.locator('#all-dates-link').fill(url);
     const patch = waitForSubEventsPatch(page);
-    await page.locator('#subevent-0-link').blur();
+    await page.locator('#all-dates-link').blur();
     await patch;
 
     await page.reload();
     await openReservationTab(page);
 
-    await expect(page.locator('#subevent-0-link')).toHaveValue(url);
+    await expect(sameLinksRadio(page)).toBeChecked();
+    await expect(page.locator('#all-dates-waiting-list-url')).toBeDisabled();
     await expect(page.locator('#subevent-0-status')).toBeDisabled();
-    await expect(page.locator('#subevent-0-waiting-list-url')).toBeDisabled();
-    await expect(page.locator('#subevent-1-status')).toBeEnabled();
-    await expect(page.locator('#subevent-1-waiting-list-url')).toBeEnabled();
+    await expect(page.locator('#subevent-1-status')).toBeDisabled();
   });
 
   test('clears availability without confirmation when nothing is filled in', async ({

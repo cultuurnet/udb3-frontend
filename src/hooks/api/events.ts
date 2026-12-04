@@ -710,25 +710,27 @@ const useChangeStatusSubEventsMutation = (configuration = {}) =>
     ...configuration,
   });
 
+type SubEventReservationChange = {
+  id: number;
+  bookingInfo?: BookingInfo;
+  bookingAvailability?: BookingAvailability;
+};
+
 const changeSubEventReservation = async ({
   headers,
   eventId,
-  subEventIndex,
-  bookingInfo,
-  bookingAvailability,
+  changes,
+}: {
+  headers: Headers;
+  eventId: string;
+  changes: SubEventReservationChange[];
 }) =>
   fetchFromApi({
     path: `/events/${eventId}/sub-events`,
     options: {
       method: 'PATCH',
       headers,
-      body: JSON.stringify([
-        {
-          id: subEventIndex,
-          ...(bookingInfo && { bookingInfo }),
-          ...(bookingAvailability && { bookingAvailability }),
-        },
-      ]),
+      body: JSON.stringify(changes),
     },
   });
 
@@ -940,3 +942,5 @@ export {
   useGetOfferPermissionsQuery,
   usePublishEventMutation,
 };
+
+export type { SubEventReservationChange };

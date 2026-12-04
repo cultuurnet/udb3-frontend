@@ -451,6 +451,10 @@
         "link": "Link",
         "reservation_link": "Link zur Reservierungsseite",
         "waiting_list_url": "Link zur Warteliste",
+        "link_mode": {
+          "same": "Ich verwende denselben Link für alle Termine",
+          "separate": "Ich verwende separate Links pro Termin"
+        },
         "managed_by_ticketmatic": "Verfügbarkeit und Warteliste werden von Ticketmatic verwaltet.",
         "ticketmatic_confirm": {
           "title": "Ticketmatic-Link speichern?",
