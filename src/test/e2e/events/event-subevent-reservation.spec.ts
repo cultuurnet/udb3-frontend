@@ -53,6 +53,16 @@ const ticketmaticHost =
     ',',
   )[0]?.trim();
 
+const recordSubEventsPatches = (page: Page) => {
+  const bodies: unknown[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/sub-events') && request.method() === 'PATCH') {
+      bodies.push(request.postDataJSON());
+    }
+  });
+  return bodies;
+};
+
 const waitForCalendarPut = (page: Page) =>
   page.waitForResponse(
     (response) =>
@@ -132,6 +142,32 @@ test.describe('Single-date event reservation', () => {
     await openReservationTab(page);
 
     await expect(page.locator('#offer-link')).toHaveValue(url);
+  });
+
+  test('does not save an invalid reservation link when the button text changes', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+    const patches = recordSubEventsPatches(page);
+
+    await page.locator('#offer-link').fill('not-a-url');
+    await page.locator('#offer-link').blur();
+
+    await expect(page.getByText('Geen geldige url')).toBeVisible();
+
+    await page
+      .locator('#offer-url-label')
+      .selectOption({ label: 'Koop tickets' });
+
+    expect(patches).toHaveLength(0);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#offer-link')).toHaveValue('');
   });
 });
 
@@ -401,19 +437,33 @@ test.describe('Ticketmatic reservation link', () => {
     'NEXT_PUBLIC_TICKETMATIC_RESERVATION_LINK_HOSTS is not set',
   );
 
-  const setReservationLink = async (page: Page, url: string) => {
-    const patch = waitForSubEventsPatch(page);
+  const ticketmaticUrl = () => `https://${ticketmaticHost}/event/${Date.now()}`;
+
+  const fillReservationLink = async (page: Page, url: string) => {
     await page.locator('#offer-link').fill(url);
     await page.locator('#offer-link').blur();
-    await patch;
   };
+
+  const setReservationLink = async (page: Page, url: string) => {
+    const patch = waitForSubEventsPatch(page);
+    await fillReservationLink(page, url);
+    return (await patch).request();
+  };
+
+  const clearedAvailabilityPatch = (url: string) => [
+    expect.objectContaining({
+      id: 0,
+      bookingInfo: expect.objectContaining({ url }),
+      bookingAvailability: { type: 'Available', waitingListUrl: '' },
+    }),
+  ];
 
   test('disables status and waiting list of a single-date event', async ({
     page,
     baseURL,
     singleEventId,
   }) => {
-    const url = `https://${ticketmaticHost}/event/${Date.now()}`;
+    const url = ticketmaticUrl();
 
     await page.goto(`${baseURL}/events/${singleEventId}/edit`);
     await openReservationTab(page);
@@ -428,19 +478,108 @@ test.describe('Ticketmatic reservation link', () => {
     await expect(page.locator('#offer-waiting-list-url')).toBeDisabled();
   });
 
-  test('keeps status and waiting list enabled for other links', async ({
+  test('clears availability without confirmation when nothing is filled in', async ({
     page,
     baseURL,
     singleEventId,
   }) => {
+    const url = ticketmaticUrl();
+
     await page.goto(`${baseURL}/events/${singleEventId}/edit`);
     await openReservationTab(page);
 
-    await setReservationLink(page, faker.internet.url());
+    const request = await setReservationLink(page, url);
+
+    await expect(page.getByRole('dialog')).toBeHidden();
+    expect(request.postDataJSON()).toEqual(clearedAvailabilityPatch(url));
+  });
+
+  test('asks confirmation before clearing a filled in waiting list url', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    const url = ticketmaticUrl();
+
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+    await setWaitingListUrl(
+      page,
+      '#offer-waiting-list-url',
+      faker.internet.url(),
+    );
+    const patches = recordSubEventsPatches(page);
+
+    await fillReservationLink(page, url);
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    expect(patches).toHaveLength(0);
+
+    const patch = waitForSubEventsPatch(page);
+    await dialog.getByRole('button', { name: 'Opslaan' }).click();
+    const request = (await patch).request();
+
+    await expect(dialog).toBeHidden();
+    expect(request.postDataJSON()).toEqual(clearedAvailabilityPatch(url));
 
     await page.reload();
     await openReservationTab(page);
 
+    await expect(page.locator('#offer-link')).toHaveValue(url);
+    await expect(page.locator('#offer-waiting-list-url')).toHaveValue('');
+    await expect(page.locator('#offer-waiting-list-url')).toBeDisabled();
+  });
+
+  test('keeps everything as it was when the confirmation is cancelled', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    const waitingListUrl = faker.internet.url();
+
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+    await setWaitingListUrl(page, '#offer-waiting-list-url', waitingListUrl);
+    const patches = recordSubEventsPatches(page);
+
+    await fillReservationLink(page, ticketmaticUrl());
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Annuleren' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#offer-link')).toHaveValue('');
+    expect(patches).toHaveLength(0);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#offer-link')).toHaveValue('');
+    await expect(page.locator('#offer-waiting-list-url')).toHaveValue(
+      waitingListUrl,
+    );
+    await expect(page.locator('#offer-waiting-list-url')).toBeEnabled();
+  });
+
+  test('keeps status and waiting list for other links', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    const url = faker.internet.url();
+
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+
+    const request = await setReservationLink(page, url);
+
+    expect(request.postDataJSON()[0].bookingAvailability).toBeUndefined();
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#offer-link')).toHaveValue(url);
     await expect(page.locator('#offer-status')).toBeEnabled();
     await expect(page.locator('#offer-waiting-list-url')).toBeEnabled();
   });

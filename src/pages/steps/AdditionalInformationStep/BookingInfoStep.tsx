@@ -24,6 +24,7 @@ import { DatePeriodPicker } from '@/ui/DatePeriodPicker';
 import { FormElement } from '@/ui/FormElement';
 import { getInlineProps, Inline } from '@/ui/Inline';
 import { Input } from '@/ui/Input';
+import { Modal, ModalSizes, ModalVariants } from '@/ui/Modal';
 import { Select } from '@/ui/Select';
 import { getStackProps, Stack, StackProps } from '@/ui/Stack';
 import { SwitchVariants } from '@/ui/Switch';
@@ -365,6 +366,7 @@ const ReservationLink = ({
             onChange={(e) => {
               const newUrlLabel = e.target.value as UrlLabelValue;
               setUrlLabel(newUrlLabel);
+              if (hasInvalidUrl) return;
               onChangeBookingInfo(url, newUrlLabel);
             }}
           >
@@ -400,6 +402,7 @@ const BookingAvailabilitySection = ({
                 </Text>
               )}
               <BookingAvailabilityFields
+                key={subEvent.bookingInfo?.url ?? ''}
                 idPrefix={isMultiple ? `subevent-${index}` : 'offer'}
                 status={
                   subEvent.bookingAvailability?.type ??
@@ -440,6 +443,12 @@ const toCachedBookingAvailability = (
   };
 };
 
+type SingleSubEventBookingInfoChange = {
+  url: string;
+  urlLabelType: UrlLabelValue;
+  clearsAvailability: boolean;
+};
+
 type Props = StackProps & TabContentProps;
 
 const BookingInfoStep = ({
@@ -455,6 +464,9 @@ const BookingInfoStep = ({
   const [selectedUrlLabel, setSelectedUrlLabel] = useState('');
   const [offerUrl, setOfferUrl] = useState('');
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
+  const [pendingTicketmaticChange, setPendingTicketmaticChange] =
+    useState<SingleSubEventBookingInfoChange>();
+  const [linkResetKey, setLinkResetKey] = useState(0);
   const queryClient = useQueryClient();
 
   const eventId = offerId;
@@ -704,6 +716,7 @@ const BookingInfoStep = ({
             context.previousOffer,
           );
         }
+        setLinkResetKey((key) => key + 1);
       },
       onSuccess: onSuccessfulChange,
     });
@@ -727,10 +740,11 @@ const BookingInfoStep = ({
     );
   };
 
-  const handleChangeSingleSubEventBookingInfo = (
-    url: string,
-    urlLabelType: UrlLabelValue,
-  ) => {
+  const saveSingleSubEventBookingInfo = ({
+    url,
+    urlLabelType,
+    clearsAvailability,
+  }: SingleSubEventBookingInfoChange) => {
     changeSubEventReservationMutation.mutate({
       eventId,
       subEventIndex: 0,
@@ -742,7 +756,46 @@ const BookingInfoStep = ({
               URL_LABEL_TRANSLATIONS.reserve,
           }
         : {},
+      ...(clearsAvailability && {
+        bookingAvailability: {
+          type: BookingAvailabilityType.AVAILABLE,
+          waitingListUrl: '',
+        },
+      }),
     });
+  };
+
+  const handleChangeSingleSubEventBookingInfo = (
+    url: string,
+    urlLabelType: UrlLabelValue,
+  ) => {
+    const subEvent = subEvents[0];
+    const clearsAvailability =
+      isTicketmaticUrl(url) && url !== subEvent?.bookingInfo?.url;
+    const change = { url, urlLabelType, clearsAvailability };
+
+    const hasAvailabilityToClear =
+      !!subEvent?.bookingAvailability?.waitingListUrl ||
+      (subEvent?.bookingAvailability?.type ??
+        BookingAvailabilityType.AVAILABLE) !==
+        BookingAvailabilityType.AVAILABLE;
+
+    if (clearsAvailability && hasAvailabilityToClear) {
+      setPendingTicketmaticChange(change);
+      return;
+    }
+
+    saveSingleSubEventBookingInfo(change);
+  };
+
+  const handleConfirmTicketmaticChange = () => {
+    saveSingleSubEventBookingInfo(pendingTicketmaticChange);
+    setPendingTicketmaticChange(undefined);
+  };
+
+  const handleCancelTicketmaticChange = () => {
+    setPendingTicketmaticChange(undefined);
+    setLinkResetKey((key) => key + 1);
   };
 
   const handleChangeOfferBookingInfo = (url: string, urlLabelType: string) => {
@@ -844,6 +897,7 @@ const BookingInfoStep = ({
         </Text>
         {getOfferByIdQuery.data && (
           <ReservationLink
+            key={linkResetKey}
             idPrefix="offer"
             maxWidth="46rem"
             url={reservationLinkInfo?.url ?? ''}
@@ -868,6 +922,30 @@ const BookingInfoStep = ({
           onChangeSubEventAvailability={handleChangeSubEventAvailability}
         />
       )}
+      <Modal
+        visible={!!pendingTicketmaticChange}
+        variant={ModalVariants.QUESTION}
+        size={ModalSizes.MD}
+        title={t(
+          'create.additionalInformation.booking_info.ticketmatic_confirm.title',
+        )}
+        confirmTitle={t(
+          'create.additionalInformation.booking_info.ticketmatic_confirm.confirm',
+        )}
+        cancelTitle={t(
+          'create.additionalInformation.booking_info.ticketmatic_confirm.cancel',
+        )}
+        onConfirm={handleConfirmTicketmaticChange}
+        onClose={handleCancelTicketmaticChange}
+      >
+        <Stack padding={4}>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.ticketmatic_confirm.body',
+            )}
+          </Text>
+        </Stack>
+      </Modal>
     </Stack>
   );
 };
