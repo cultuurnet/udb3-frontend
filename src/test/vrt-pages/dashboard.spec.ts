@@ -1,4 +1,14 @@
+import type { Page } from '@playwright/test';
+
 import { screenshotPages } from './support';
+
+const waitForSuggestions = async (page: Page) => {
+  await page
+    .getByRole('heading', {
+      name: 'Organisaties waarvoor je eerder al invoerde',
+    })
+    .waitFor();
+};
 
 screenshotPages([
   {
@@ -9,6 +19,12 @@ screenshotPages([
   {
     title: 'dashboard places overview',
     path: '/dashboard?tab=places',
+    fitContent: true,
+  },
+  {
+    title: 'dashboard organizers overview',
+    path: '/dashboard?tab=organizers',
+    beforeScreenshot: waitForSuggestions,
     fitContent: true,
   },
 ]);
