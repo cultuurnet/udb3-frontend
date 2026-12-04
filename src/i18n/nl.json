@@ -479,6 +479,13 @@
           "separate": "Ik gebruik aparte links per datum"
         },
         "managed_by_ticketmatic": "De beschikbaarheid en wachtlijst worden beheerd door Ticketmatic.",
+        "same_links_confirm": {
+          "title": "Dezelfde links voor alle periodes gebruiken?",
+          "body": "Je periodes hebben nu verschillende links naar de reservatiepagina en wachtlijst. Kies de links die je voor alle periodes wilt gebruiken. De andere links worden verwijderd.",
+          "source": "Gebruik de links van",
+          "confirm": "Bevestigen",
+          "cancel": "Annuleren"
+        },
         "ticketmatic_confirm": {
           "title": "Ticketmatic-link opslaan?",
           "body": "De status en de link naar de wachtlijst van deze datum worden gewist. Ticketmatic beheert ze vanaf nu.",

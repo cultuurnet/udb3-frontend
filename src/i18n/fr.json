@@ -458,6 +458,13 @@
           "separate": "J'utilise des liens différents par date"
         },
         "managed_by_ticketmatic": "La disponibilité et la liste d'attente sont gérées par Ticketmatic.",
+        "same_links_confirm": {
+          "title": "Utiliser les mêmes liens pour toutes les périodes ?",
+          "body": "Vos périodes ont actuellement des liens différents vers la page de réservation et la liste d'attente. Choisissez les liens que vous souhaitez utiliser pour toutes les périodes. Les autres liens seront supprimés.",
+          "source": "Utiliser les liens de",
+          "confirm": "Confirmer",
+          "cancel": "Annuler"
+        },
         "ticketmatic_confirm": {
           "title": "Enregistrer le lien Ticketmatic ?",
           "body": "Le statut et le lien vers la liste d'attente de cette date seront effacés. Ticketmatic les gère désormais.",

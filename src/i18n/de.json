@@ -456,6 +456,13 @@
           "separate": "Ich verwende separate Links pro Termin"
         },
         "managed_by_ticketmatic": "Verfügbarkeit und Warteliste werden von Ticketmatic verwaltet.",
+        "same_links_confirm": {
+          "title": "Dieselben Links für alle Zeiträume verwenden?",
+          "body": "Ihre Zeiträume haben derzeit unterschiedliche Links zur Reservierungsseite und zur Warteliste. Wählen Sie die Links, die Sie für alle Zeiträume verwenden möchten. Die anderen Links werden gelöscht.",
+          "source": "Links verwenden von",
+          "confirm": "Bestätigen",
+          "cancel": "Abbrechen"
+        },
         "ticketmatic_confirm": {
           "title": "Ticketmatic-Link speichern?",
           "body": "Der Status und der Link zur Warteliste dieses Termins werden gelöscht. Ticketmatic verwaltet sie ab jetzt.",

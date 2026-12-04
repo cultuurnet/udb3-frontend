@@ -488,7 +488,7 @@ const BookingAvailabilitySection = ({
       <Panel>
         <Stack spacing={4} padding={4}>
           <ReservationLink
-            key={linkResetKey}
+            key={`${linkResetKey}-${firstSubEvent?.bookingInfo?.url ?? ''}-${getUrlLabel(firstSubEvent)}`}
             idPrefix="all-dates"
             url={firstSubEvent?.bookingInfo?.url ?? ''}
             urlLabel={getUrlLabel(firstSubEvent)}
@@ -630,7 +630,7 @@ const BookingInfoStep = ({
   onValidationChange,
   ...props
 }: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selectedUrlLabel, setSelectedUrlLabel] = useState('');
   const [offerUrl, setOfferUrl] = useState('');
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
@@ -638,6 +638,9 @@ const BookingInfoStep = ({
     useState<SubEventBookingInfoChange>();
   const [linkResetKey, setLinkResetKey] = useState(0);
   const [linkMode, setLinkMode] = useState<LinkMode>();
+  const [isSameLinksConfirmVisible, setIsSameLinksConfirmVisible] =
+    useState(false);
+  const [sameLinksSourceIndex, setSameLinksSourceIndex] = useState(0);
   const queryClient = useQueryClient();
 
   const eventId = offerId;
@@ -999,6 +1002,49 @@ const BookingInfoStep = ({
     saveSubEventBookingInfo(change);
   };
 
+  const handleChangeLinkMode = (newLinkMode: LinkMode) => {
+    if (newLinkMode === LinkModes.SAME && !hasSameLinks(subEvents)) {
+      setSameLinksSourceIndex(0);
+      setIsSameLinksConfirmVisible(true);
+      return;
+    }
+
+    setLinkMode(newLinkMode);
+  };
+
+  const handleConfirmSameLinks = () => {
+    const source = subEvents[sameLinksSourceIndex];
+    const url = source?.bookingInfo?.url ?? '';
+    const waitingListUrl = source?.bookingAvailability?.waitingListUrl ?? '';
+    const bookingInfo = url
+      ? { url, urlLabel: source.bookingInfo.urlLabel }
+      : {};
+
+    changeSubEventReservationMutation.mutate({
+      eventId,
+      changes: subEvents.map((subEvent, id) => {
+        const clearsAvailability =
+          isTicketmaticUrl(url) && url !== subEvent.bookingInfo?.url;
+
+        return {
+          id,
+          bookingInfo,
+          bookingAvailability: clearsAvailability
+            ? { type: BookingAvailabilityType.AVAILABLE, waitingListUrl: '' }
+            : {
+                type:
+                  subEvent.bookingAvailability?.type ??
+                  BookingAvailabilityType.AVAILABLE,
+                waitingListUrl,
+              },
+        };
+      }),
+    });
+
+    setIsSameLinksConfirmVisible(false);
+    setLinkMode(LinkModes.SAME);
+  };
+
   const handleConfirmTicketmaticChange = () => {
     saveSubEventBookingInfo(pendingTicketmaticChange);
     setPendingTicketmaticChange(undefined);
@@ -1133,13 +1179,62 @@ const BookingInfoStep = ({
             urlLabelOptions={URL_LABELS}
             linkResetKey={linkResetKey}
             linkMode={linkMode}
-            onChangeLinkMode={setLinkMode}
+            onChangeLinkMode={handleChangeLinkMode}
             onChangeBookingInfo={handleChangeSubEventBookingInfo}
             onChangeStatus={handleChangeSubEventStatus}
             onChangeWaitingListUrl={handleChangeSubEventsWaitingListUrl}
           />
         )}
       </Stack>
+      <Modal
+        visible={isSameLinksConfirmVisible}
+        variant={ModalVariants.QUESTION}
+        size={ModalSizes.MD}
+        title={t(
+          'create.additionalInformation.booking_info.same_links_confirm.title',
+        )}
+        confirmTitle={t(
+          'create.additionalInformation.booking_info.same_links_confirm.confirm',
+        )}
+        cancelTitle={t(
+          'create.additionalInformation.booking_info.same_links_confirm.cancel',
+        )}
+        onConfirm={handleConfirmSameLinks}
+        onClose={() => setIsSameLinksConfirmVisible(false)}
+      >
+        <Stack padding={4} spacing={4}>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.same_links_confirm.body',
+            )}
+          </Text>
+          <FormElement
+            id="same-links-source"
+            label={t(
+              'create.additionalInformation.booking_info.same_links_confirm.source',
+            )}
+            Component={
+              <Select
+                value={String(sameLinksSourceIndex)}
+                onChange={(e) =>
+                  setSameLinksSourceIndex(Number(e.target.value))
+                }
+              >
+                {subEvents.map((subEvent, index) => (
+                  <option key={`${subEvent.startDate}-${index}`} value={index}>
+                    {formatPeriod(
+                      subEvent.startDate,
+                      subEvent.endDate,
+                      i18n.language,
+                      t,
+                    )}
+                  </option>
+                ))}
+              </Select>
+            }
+          />
+        </Stack>
+      </Modal>
       <Modal
         visible={!!pendingTicketmaticChange}
         variant={ModalVariants.QUESTION}

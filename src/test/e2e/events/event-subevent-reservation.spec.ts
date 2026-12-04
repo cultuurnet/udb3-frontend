@@ -397,6 +397,109 @@ test.describe('Same link for all dates', () => {
     await expect(page.locator('#subevent-0-link')).toHaveValue(url);
     await expect(page.locator('#subevent-1-link')).toHaveValue('');
   });
+  test('asks which links to keep when switching to the same link with different links', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    const urls = [faker.internet.url(), faker.internet.url()];
+    const waitingListUrl = faker.internet.url();
+
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    for (const [index, url] of urls.entries()) {
+      await page.locator(`#subevent-${index}-link`).fill(url);
+      const patch = waitForSubEventsPatch(page);
+      await page.locator(`#subevent-${index}-link`).blur();
+      await patch;
+    }
+    await setWaitingListUrl(
+      page,
+      '#subevent-1-waiting-list-url',
+      waitingListUrl,
+    );
+
+    await sameLinksRadio(page).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await dialog.locator('#same-links-source').selectOption({ index: 1 });
+
+    const patch = waitForSubEventsPatch(page);
+    await dialog.getByRole('button', { name: 'Bevestigen' }).click();
+    const request = (await patch).request();
+
+    await expect(dialog).toBeHidden();
+    expect(request.postDataJSON()).toEqual(
+      [0, 1].map((id) =>
+        expect.objectContaining({
+          id,
+          bookingInfo: expect.objectContaining({ url: urls[1] }),
+          bookingAvailability: { type: 'Available', waitingListUrl },
+        }),
+      ),
+    );
+
+    await expect(page.locator('#all-dates-link')).toHaveValue(urls[1]);
+    await expect(page.locator('#all-dates-waiting-list-url')).toHaveValue(
+      waitingListUrl,
+    );
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(sameLinksRadio(page)).toBeChecked();
+    await expect(page.locator('#all-dates-link')).toHaveValue(urls[1]);
+    await expect(page.locator('#all-dates-waiting-list-url')).toHaveValue(
+      waitingListUrl,
+    );
+  });
+
+  test('keeps separate links when switching to the same link is cancelled', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    const url = faker.internet.url();
+
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    await page.locator('#subevent-0-link').fill(url);
+    const patch = waitForSubEventsPatch(page);
+    await page.locator('#subevent-0-link').blur();
+    await patch;
+
+    const patches = recordSubEventsPatches(page);
+    await sameLinksRadio(page).click();
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Annuleren' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(separateLinksRadio(page)).toBeChecked();
+    await expect(page.locator('#subevent-0-link')).toHaveValue(url);
+    await expect(page.locator('#subevent-1-link')).toHaveValue('');
+    expect(patches).toHaveLength(0);
+  });
+
+  test('switches to the same link without asking when the links match', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    await sameLinksRadio(page).check();
+
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.locator('#all-dates-link')).toBeVisible();
+  });
 });
 
 test.describe('Calendar edits preserve subEvent reservation', () => {
