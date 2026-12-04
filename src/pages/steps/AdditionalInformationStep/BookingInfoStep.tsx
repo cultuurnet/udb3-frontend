@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -20,11 +19,13 @@ import type { BookingAvailability, Offer, SubEvent } from '@/types/Offer';
 import type { Values } from '@/types/Values';
 import { Alert } from '@/ui/Alert';
 import type { BoxProps } from '@/ui/Box';
+import { Box } from '@/ui/Box';
 import { DatePeriodPicker } from '@/ui/DatePeriodPicker';
 import { FormElement } from '@/ui/FormElement';
 import { getInlineProps, Inline } from '@/ui/Inline';
 import { Input } from '@/ui/Input';
 import { Modal, ModalSizes, ModalVariants } from '@/ui/Modal';
+import { Panel } from '@/ui/Panel';
 import { Select } from '@/ui/Select';
 import { getStackProps, Stack, StackProps } from '@/ui/Stack';
 import { SwitchVariants } from '@/ui/Switch';
@@ -33,6 +34,7 @@ import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
 import { TimeSpanPicker } from '@/ui/TimeSpanPicker';
 import { formatDateToISO } from '@/utils/formatDateToISO';
+import { formatPeriod } from '@/utils/formatPeriod';
 import { isTicketmaticUrl } from '@/utils/isTicketmaticUrl';
 import { isValidEmail, isValidPhone, isValidUrl } from '@/utils/isValidInfo';
 import { prefixUrlWithHttps } from '@/utils/url';
@@ -282,6 +284,13 @@ const ReservationPeriod = ({
 type BookingAvailabilitySectionProps = {
   calendarType: Offer['calendarType'] | undefined;
   subEvents: SubEvent[];
+  urlLabelOptions: UrlLabelOption[];
+  linkResetKey: number;
+  onChangeSubEventBookingInfo: (
+    index: number,
+    url: string,
+    urlLabel: UrlLabelValue,
+  ) => void;
   onChangeSubEventAvailability: (
     index: number,
     type: Values<typeof BookingAvailabilityType>,
@@ -385,47 +394,92 @@ const ReservationLink = ({
 const BookingAvailabilitySection = ({
   calendarType,
   subEvents,
+  urlLabelOptions,
+  linkResetKey,
+  onChangeSubEventBookingInfo,
   onChangeSubEventAvailability,
 }: BookingAvailabilitySectionProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isMultiple = calendarType === CalendarType.MULTIPLE;
 
+  const renderAvailabilityFields = (
+    subEvent: SubEvent,
+    index: number,
+    idPrefix: string,
+  ) => (
+    <BookingAvailabilityFields
+      key={subEvent.bookingInfo?.url ?? ''}
+      idPrefix={idPrefix}
+      status={
+        subEvent.bookingAvailability?.type ?? BookingAvailabilityType.AVAILABLE
+      }
+      waitingListUrl={subEvent.bookingAvailability?.waitingListUrl ?? ''}
+      disabledReason={
+        isTicketmaticUrl(subEvent.bookingInfo?.url)
+          ? t(
+              'create.additionalInformation.booking_info.managed_by_ticketmatic',
+            )
+          : undefined
+      }
+      onChangeBookingAvailability={(...args) =>
+        onChangeSubEventAvailability(index, ...args)
+      }
+    />
+  );
+
+  if (!isMultiple) {
+    return (
+      <Stack spacing={3} minWidth="30rem" maxWidth="46rem">
+        {subEvents.map((subEvent, index) =>
+          renderAvailabilityFields(subEvent, index, 'offer'),
+        )}
+      </Stack>
+    );
+  }
+
   return (
-    <Stack spacing={4}>
-      <Inline stackOn="m" alignItems="flex-start" spacing={4}>
-        <Stack spacing={3} minWidth="30rem">
-          {subEvents.map((subEvent, index) => (
-            <Stack key={`${subEvent.startDate}-${index}`} spacing={2}>
-              {isMultiple && (
-                <Text fontWeight="bold" color={SUBTITLE_COLOR}>
-                  {`${format(new Date(subEvent.startDate), 'dd/MM/yyyy')} - ${format(new Date(subEvent.endDate), 'dd/MM/yyyy')}`}
-                </Text>
-              )}
-              <BookingAvailabilityFields
-                key={subEvent.bookingInfo?.url ?? ''}
-                idPrefix={isMultiple ? `subevent-${index}` : 'offer'}
-                status={
-                  subEvent.bookingAvailability?.type ??
-                  BookingAvailabilityType.AVAILABLE
+    <Stack spacing={4} maxWidth="46rem">
+      {subEvents.map((subEvent, index) => {
+        const idPrefix = `subevent-${index}`;
+
+        return (
+          <Panel key={`${subEvent.startDate}-${index}`}>
+            <Box
+              padding={4}
+              backgroundColor={colors.grey1}
+              css={`
+                border-bottom: 1px solid ${colors.grey3};
+              `}
+            >
+              <Text fontWeight="bold">
+                {formatPeriod(
+                  subEvent.startDate,
+                  subEvent.endDate,
+                  i18n.language,
+                  t,
+                )}
+              </Text>
+            </Box>
+            <Stack spacing={4} padding={4}>
+              <ReservationLink
+                key={linkResetKey}
+                idPrefix={idPrefix}
+                url={subEvent.bookingInfo?.url ?? ''}
+                urlLabel={
+                  subEvent.bookingInfo?.urlLabel?.en
+                    ? getUrlLabelType(subEvent.bookingInfo.urlLabel.en)
+                    : ''
                 }
-                waitingListUrl={
-                  subEvent.bookingAvailability?.waitingListUrl ?? ''
-                }
-                disabledReason={
-                  !isMultiple && isTicketmaticUrl(subEvent.bookingInfo?.url)
-                    ? t(
-                        'create.additionalInformation.booking_info.managed_by_ticketmatic',
-                      )
-                    : undefined
-                }
-                onChangeBookingAvailability={(...args) =>
-                  onChangeSubEventAvailability(index, ...args)
+                urlLabelOptions={urlLabelOptions}
+                onChangeBookingInfo={(url, urlLabel) =>
+                  onChangeSubEventBookingInfo(index, url, urlLabel)
                 }
               />
+              {renderAvailabilityFields(subEvent, index, idPrefix)}
             </Stack>
-          ))}
-        </Stack>
-      </Inline>
+          </Panel>
+        );
+      })}
     </Stack>
   );
 };
@@ -443,7 +497,8 @@ const toCachedBookingAvailability = (
   };
 };
 
-type SingleSubEventBookingInfoChange = {
+type SubEventBookingInfoChange = {
+  subEventIndex: number;
   url: string;
   urlLabelType: UrlLabelValue;
   clearsAvailability: boolean;
@@ -460,12 +515,11 @@ const BookingInfoStep = ({
   ...props
 }: Props) => {
   const { t } = useTranslation();
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
   const [selectedUrlLabel, setSelectedUrlLabel] = useState('');
   const [offerUrl, setOfferUrl] = useState('');
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [pendingTicketmaticChange, setPendingTicketmaticChange] =
-    useState<SingleSubEventBookingInfoChange>();
+    useState<SubEventBookingInfoChange>();
   const [linkResetKey, setLinkResetKey] = useState(0);
   const queryClient = useQueryClient();
 
@@ -534,6 +588,7 @@ const BookingInfoStep = ({
     calendarType === CalendarType.SINGLE ||
     calendarType === CalendarType.MULTIPLE;
   const isSingle = calendarType === CalendarType.SINGLE;
+  const isMultiple = calendarType === CalendarType.MULTIPLE;
   const reservationLinkInfo = isSingle
     ? subEvents[0]?.bookingInfo
     : bookingInfo;
@@ -740,14 +795,15 @@ const BookingInfoStep = ({
     );
   };
 
-  const saveSingleSubEventBookingInfo = ({
+  const saveSubEventBookingInfo = ({
+    subEventIndex,
     url,
     urlLabelType,
     clearsAvailability,
-  }: SingleSubEventBookingInfoChange) => {
+  }: SubEventBookingInfoChange) => {
     changeSubEventReservationMutation.mutate({
       eventId,
-      subEventIndex: 0,
+      subEventIndex,
       bookingInfo: url
         ? {
             url,
@@ -765,14 +821,15 @@ const BookingInfoStep = ({
     });
   };
 
-  const handleChangeSingleSubEventBookingInfo = (
+  const handleChangeSubEventBookingInfo = (
+    subEventIndex: number,
     url: string,
     urlLabelType: UrlLabelValue,
   ) => {
-    const subEvent = subEvents[0];
+    const subEvent = subEvents[subEventIndex];
     const clearsAvailability =
       isTicketmaticUrl(url) && url !== subEvent?.bookingInfo?.url;
-    const change = { url, urlLabelType, clearsAvailability };
+    const change = { subEventIndex, url, urlLabelType, clearsAvailability };
 
     const hasAvailabilityToClear =
       !!subEvent?.bookingAvailability?.waitingListUrl ||
@@ -785,11 +842,11 @@ const BookingInfoStep = ({
       return;
     }
 
-    saveSingleSubEventBookingInfo(change);
+    saveSubEventBookingInfo(change);
   };
 
   const handleConfirmTicketmaticChange = () => {
-    saveSingleSubEventBookingInfo(pendingTicketmaticChange);
+    saveSubEventBookingInfo(pendingTicketmaticChange);
     setPendingTicketmaticChange(undefined);
   };
 
@@ -895,7 +952,7 @@ const BookingInfoStep = ({
         <Text fontWeight="bold" fontSize="1.1rem" color={SUBTITLE_COLOR}>
           {t('create.additionalInformation.booking_info.url')}
         </Text>
-        {getOfferByIdQuery.data && (
+        {getOfferByIdQuery.data && !isMultiple && (
           <ReservationLink
             key={linkResetKey}
             idPrefix="offer"
@@ -909,19 +966,23 @@ const BookingInfoStep = ({
             urlLabelOptions={URL_LABELS}
             onChangeBookingInfo={
               isSingle
-                ? handleChangeSingleSubEventBookingInfo
+                ? (url, urlLabel) =>
+                    handleChangeSubEventBookingInfo(0, url, urlLabel)
                 : handleChangeOfferBookingInfo
             }
           />
         )}
+        {canEditBookingAvailability && getOfferByIdQuery.data && (
+          <BookingAvailabilitySection
+            calendarType={calendarType}
+            subEvents={subEvents}
+            urlLabelOptions={URL_LABELS}
+            linkResetKey={linkResetKey}
+            onChangeSubEventBookingInfo={handleChangeSubEventBookingInfo}
+            onChangeSubEventAvailability={handleChangeSubEventAvailability}
+          />
+        )}
       </Stack>
-      {isBoaEnabled && canEditBookingAvailability && getOfferByIdQuery.data && (
-        <BookingAvailabilitySection
-          calendarType={calendarType}
-          subEvents={subEvents}
-          onChangeSubEventAvailability={handleChangeSubEventAvailability}
-        />
-      )}
       <Modal
         visible={!!pendingTicketmaticChange}
         variant={ModalVariants.QUESTION}
