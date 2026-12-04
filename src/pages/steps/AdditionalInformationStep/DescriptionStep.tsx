@@ -11,7 +11,6 @@ import {
   useUpdateOfferFaqMutation,
 } from '@/hooks/api/offers';
 import { useGetEntityByIdAndScope } from '@/hooks/api/scope';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { SupportedLanguages } from '@/i18n/index';
 import { Option } from '@/pages/CustomRichTextEditorLink';
 import RichTextEditor from '@/pages/RichTextEditor';
@@ -160,7 +159,6 @@ const DescriptionStep = ({
 }: DescriptionStepProps) => {
   const { t, i18n } = useTranslation();
 
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
   const [editorState, setEditorState] = useState(EditorState.createEmpty());
   const [isFaqModalVisible, setIsFaqModalVisible] = useState(false);
   const [editingFaqIndex, setEditingFaqIndex] = useState(undefined);
@@ -306,7 +304,7 @@ const DescriptionStep = ({
         />
         <DescriptionTips scope={scope} eventTypeId={eventTypeId} />
       </Inline>
-      {isBoaEnabled && scope === ScopeTypes.EVENTS && (
+      {scope === ScopeTypes.EVENTS && (
         <>
           <Inline
             stackOn={Breakpoints.L}

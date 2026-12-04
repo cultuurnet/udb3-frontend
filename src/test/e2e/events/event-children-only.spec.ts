@@ -55,17 +55,6 @@ const test = base.extend<TestFixtures>({
   },
 });
 
-test.beforeEach(async ({ context }) => {
-  await context.addCookies([
-    {
-      name: 'ff_boa',
-      value: 'true',
-      domain: 'localhost',
-      path: '/',
-    },
-  ]);
-});
-
 test.describe('Children-only audience section', () => {
   test('is hidden for non-BOA age ranges', async ({ page, eventEditUrl }) => {
     await page.goto(eventEditUrl);
