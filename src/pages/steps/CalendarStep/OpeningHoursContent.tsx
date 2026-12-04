@@ -168,12 +168,12 @@ const OpeningHoursContent = ({
   );
 
   const hasOpeningHours = openingHours.length > 0;
-  const hasBoaContent =
+  const hasContent =
     hasOpeningHours ||
     (initialAdjustedDays?.length ?? 0) > 0 ||
     (initialClosingPeriods?.length ?? 0) > 0;
 
-  if (hasBoaContent) {
+  if (hasContent) {
     return (
       <Stack spacing={3}>
         <Inline justifyContent="space-between" alignItems="center">

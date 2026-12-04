@@ -193,7 +193,6 @@
         }
       },
       "opening_hours_modal": {
-        "button_add": "Fügen Sie weitere Öffnungszeiten hinzu",
         "button_add_hours": "Weitere Stunden hinzufügen",
         "button_cancel": "Absagen",
         "button_confirm": "Speichern",
@@ -369,7 +368,6 @@
         "or_choose_category": "Oder wählen Sie eine Alterskategorie",
         "error_max_lower_than_min": "Das Höchstalter kann nicht unter dem Mindestalter liegen.",
         "error_max_age": "Das eingegebene Alter darf höchstens 120 Jahre betragen.",
-        "error_no_min_age": "Bitte geben Sie ein Mindestalter ein",
         "error_invalid": "Das angegebene Alter ist ungültig.",
         "error_decimal": "Sie können keine Dezimalzahl eingeben",
         "children_only": {

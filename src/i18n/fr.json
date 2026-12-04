@@ -193,7 +193,6 @@
         }
       },
       "opening_hours_modal": {
-        "button_add": "Ajouter plus d'heures d'ouverture",
         "button_add_hours": "Ajouter plus d'heures",
         "button_cancel": "Annuler",
         "button_confirm": "Sauvegarder",
@@ -369,7 +368,6 @@
         "or_choose_category": "Ou choisissez une catégorie d'âge",
         "error_max_lower_than_min": "L'âge maximum ne peut être inférieur à l'âge minimum.",
         "error_max_age": "L'âge saisi peut être au maximum de 120 ans.",
-        "error_no_min_age": "Veuillez entrer un âge minimum",
         "error_invalid": "L'âge spécifié n'est pas valide.",
         "error_decimal": "Vous ne pouvez pas saisir un nombre décimal",
         "children_only": {
