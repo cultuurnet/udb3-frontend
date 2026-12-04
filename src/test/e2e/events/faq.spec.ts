@@ -22,15 +22,6 @@ const faqData = {
 
 test.describe('FAQ', () => {
   test.beforeEach(async ({ page, baseURL }) => {
-    await page.context().addCookies([
-      {
-        name: 'ff_boa',
-        value: 'true',
-        domain: 'localhost',
-        path: '/',
-      },
-    ]);
-
     await createBasicEvent(
       page,
       baseURL,

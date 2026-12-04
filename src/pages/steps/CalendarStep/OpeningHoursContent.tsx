@@ -1,7 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import type {
   OpeningHours,
   OpeningHoursAdjustedDay,
@@ -9,7 +8,6 @@ import type {
 } from '@/types/Offer';
 import { Button, ButtonVariants } from '@/ui/Button';
 import { Inline } from '@/ui/Inline';
-import { List } from '@/ui/List';
 import { Stack } from '@/ui/Stack';
 import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
@@ -165,7 +163,6 @@ const OpeningHoursContent = ({
 }: OpeningHoursContentProps) => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as SupportedLanguage;
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
   const openingHours = useCalendarSelector(
     (state) => state.context.openingHours,
   );
@@ -176,7 +173,7 @@ const OpeningHoursContent = ({
     (initialAdjustedDays?.length ?? 0) > 0 ||
     (initialClosingPeriods?.length ?? 0) > 0;
 
-  if (isBoaEnabled && hasBoaContent) {
+  if (hasBoaContent) {
     return (
       <Stack spacing={3}>
         <Inline justifyContent="space-between" alignItems="center">
@@ -237,61 +234,13 @@ const OpeningHoursContent = ({
     );
   }
 
-  if (hasOpeningHours) {
-    return (
-      <List>
-        <List.Item
-          alignItems="center"
-          paddingTop={3}
-          paddingBottom={3}
-          justifyContent="space-between"
-          spacing={5}
-        >
-          <Text fontWeight="bold">
-            {t('create.calendar.fixed_days.opening_hours')}
-          </Text>
-          <Button variant={ButtonVariants.NEUTRAL} onClick={onOpenModal}>
-            {t('create.calendar.fixed_days.button_change_opening_hours')}
-          </Button>
-        </List.Item>
-        {openingHours.map((openingHour) => (
-          <List.Item
-            paddingTop={2}
-            paddingBottom={2}
-            css={`
-              border-top: 1px solid ${colors.grey3};
-            `}
-            justifyContent="space-between"
-            spacing={2}
-            key={openingHour.id}
-          >
-            <Text maxWidth="20rem">
-              {openingHour.dayOfWeek
-                .map((dayOfWeek) =>
-                  t(`create.calendar.days.short.${dayOfWeek}`),
-                )
-                .join(', ')}
-            </Text>
-            <Text>
-              {openingHour.opens} - {openingHour.closes}
-            </Text>
-          </List.Item>
-        ))}
-      </List>
-    );
-  }
-
   return (
     <Button
       variant={ButtonVariants.NEUTRAL}
       onClick={onOpenModal}
       className="tw:self-start"
     >
-      {t(
-        isBoaEnabled
-          ? 'create.calendar.fixed_days.button_add_hours'
-          : 'create.calendar.fixed_days.button_add_opening_hours',
-      )}
+      {t('create.calendar.fixed_days.button_add_hours')}
     </Button>
   );
 };

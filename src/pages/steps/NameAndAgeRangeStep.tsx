@@ -246,7 +246,7 @@ const nameAndAgeRangeStepConfiguration: StepsConfiguration<'nameAndAgeRange'> =
         'children_only_answered',
         '',
         (_, { parent, options, createError }) =>
-          isChildrenOnlyValueMissing(parent, options.context?.isBoaEnabled)
+          isChildrenOnlyValueMissing(parent)
             ? createError({ path: 'childrenOnly' })
             : true,
       ),
