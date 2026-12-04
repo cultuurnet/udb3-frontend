@@ -136,10 +136,7 @@
         "with_start_and_end_date": "Mit Start- und Enddatum",
         "permanent": "Permanent",
         "period_too_short": "Für Aktivitäten, die kürzer als 2 Wochen dauern, empfiehlt sich die Option 'An bestimmten Daten'.",
-        "opening_hours": "Öffnungszeiten",
         "hours": "Stunden",
-        "button_change_opening_hours": "Öffnungszeiten ändern",
-        "button_add_opening_hours": "Öffnungszeiten hinzufügen",
         "button_add_hours": "Stunden hinzufügen",
         "overview": {
           "edit": "Bearbeiten",
