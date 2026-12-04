@@ -512,6 +512,10 @@ const BookingInfoStep = ({
   const canEditBookingAvailability =
     calendarType === CalendarType.SINGLE ||
     calendarType === CalendarType.MULTIPLE;
+  const isSingle = calendarType === CalendarType.SINGLE;
+  const reservationLinkInfo = isSingle
+    ? subEvents[0]?.bookingInfo
+    : bookingInfo;
 
   const { register, handleSubmit, formState, control, setValue, getValues } =
     useForm<FormData>({
@@ -714,6 +718,24 @@ const BookingInfoStep = ({
     );
   };
 
+  const handleChangeSingleSubEventBookingInfo = (
+    url: string,
+    urlLabelType: UrlLabelValue,
+  ) => {
+    changeSubEventReservationMutation.mutate({
+      eventId,
+      subEventIndex: 0,
+      bookingInfo: url
+        ? {
+            url,
+            urlLabel:
+              URL_LABEL_TRANSLATIONS[urlLabelType] ??
+              URL_LABEL_TRANSLATIONS.reserve,
+          }
+        : {},
+    });
+  };
+
   const handleChangeOfferBookingInfo = (url: string, urlLabelType: string) => {
     setOfferUrl(url);
     setSelectedUrlLabel(urlLabelType);
@@ -815,14 +837,18 @@ const BookingInfoStep = ({
           <ReservationLink
             idPrefix="offer"
             maxWidth="46rem"
-            url={bookingInfo?.url ?? ''}
+            url={reservationLinkInfo?.url ?? ''}
             urlLabel={
-              bookingInfo?.urlLabel?.en
-                ? getUrlLabelType(bookingInfo.urlLabel.en)
+              reservationLinkInfo?.urlLabel?.en
+                ? getUrlLabelType(reservationLinkInfo.urlLabel.en)
                 : ''
             }
             urlLabelOptions={URL_LABELS}
-            onChangeBookingInfo={handleChangeOfferBookingInfo}
+            onChangeBookingInfo={
+              isSingle
+                ? handleChangeSingleSubEventBookingInfo
+                : handleChangeOfferBookingInfo
+            }
           />
         )}
       </Stack>

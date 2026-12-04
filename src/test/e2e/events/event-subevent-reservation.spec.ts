@@ -100,6 +100,34 @@ test.describe('Single-date event reservation', () => {
 
     await expect(page.locator('#offer-waiting-list-url')).toHaveValue(url);
   });
+
+  test('stores the reservation link on the subEvent level', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    const url = faker.internet.url();
+
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+
+    const patch = waitForSubEventsPatch(page);
+    await page.locator('#offer-link').fill(url);
+    await page.locator('#offer-link').blur();
+    const request = (await patch).request();
+
+    expect(request.postDataJSON()).toEqual([
+      expect.objectContaining({
+        id: 0,
+        bookingInfo: expect.objectContaining({ url }),
+      }),
+    ]);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#offer-link')).toHaveValue(url);
+  });
 });
 
 test.describe('Multiple-date event reservation', () => {
