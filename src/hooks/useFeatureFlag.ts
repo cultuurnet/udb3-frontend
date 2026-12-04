@@ -10,7 +10,6 @@ const FeatureFlags = {
   REACT_DUPLICATE: 'react_duplicate',
   SHOW_CONSOLE_DEBUGGING: 'show_console_debugging',
   SHOW_IFRAME_BORDER: 'show_iframe_border',
-  BOA: 'boa',
   SHADCN_MIGRATION: 'shadcn_migration',
   AI_LABEL: 'ai_label',
 } as const;
