@@ -193,12 +193,14 @@ const BookingAvailabilityFields = ({
     alignItems="flex-start"
     {...getInlineProps(boxProps)}
   >
-    <BookingStatusField
-      id={`${idPrefix}-status`}
-      status={status}
-      disabledReason={disabledReason}
-      onChangeStatus={onChangeStatus}
-    />
+    <Box>
+      <BookingStatusField
+        id={`${idPrefix}-status`}
+        status={status}
+        disabledReason={disabledReason}
+        onChangeStatus={onChangeStatus}
+      />
+    </Box>
     <WaitingListUrlField
       className="tw:flex-1"
       id={`${idPrefix}-waiting-list-url`}
