@@ -49,11 +49,9 @@ import type { Organizer } from '@/types/Organizer';
 import type { Place } from '@/types/Place';
 import { WorkflowStatus } from '@/types/WorkflowStatus';
 import { Alert, AlertVariants } from '@/ui/Alert';
-import { Banner, BannerVariants } from '@/ui/Banner';
 import { Box } from '@/ui/Box';
 import { Button, ButtonVariants } from '@/ui/Button';
 import { Dropdown } from '@/ui/Dropdown';
-import { Icons } from '@/ui/Icon';
 import type { InlineProps } from '@/ui/Inline';
 import { getInlineProps, Inline } from '@/ui/Inline';
 import { LabelPositions } from '@/ui/Label';
@@ -102,8 +100,6 @@ const globalAlertVariant = Object.values(AlertVariants).some(
 const getValue = getValueFromTheme('dashboardPage');
 
 const itemsPerPage = 14;
-
-const maintenanceBannerEndDate = new Date('2026-11-02T22:30:00+01:00');
 
 const getGlobalValue = getValueFromTheme('global');
 
@@ -616,13 +612,6 @@ const Dashboard = (): any => {
           : `${t('dashboard.welcome')},`}
       </Page.Title>
       <Page.Content spacing={5}>
-        {new Date() < maintenanceBannerEndDate && (
-          <Banner
-            variant={BannerVariants.SMALL}
-            iconName={Icons.WRENCH}
-            description={<Text>{t('banner.maintenance')}</Text>}
-          />
-        )}
         {globalAlertMessages && (
           <Inline>
             <Alert variant={globalAlertVariant}>
