@@ -479,6 +479,16 @@
           "separate": "Ik gebruik aparte links per datum"
         },
         "managed_by_ticketmatic": "De beschikbaarheid en wachtlijst worden beheerd door Ticketmatic.",
+        "general_link": {
+          "title": "Algemene reservatielink",
+          "info": "Deze link geldt voor de hele activiteit. Gebruik bij voorkeur de reservatielink hieronder; deze algemene link kan je niet opnieuw toevoegen nadat je hem verwijdert."
+        },
+        "general_link_remove_confirm": {
+          "title": "Algemene reservatielink verwijderen?",
+          "body": "De algemene reservatielink wordt verwijderd en kan je daarna niet meer toevoegen. Reservatielinks vul je in bij de datum hieronder.",
+          "confirm": "Verwijderen",
+          "cancel": "Annuleren"
+        },
         "same_links_confirm": {
           "title": "Dezelfde links voor alle periodes gebruiken?",
           "body": "Je periodes hebben nu verschillende links naar de reservatiepagina en wachtlijst. Kies de links die je voor alle periodes wilt gebruiken. De andere links worden verwijderd.",

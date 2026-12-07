@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -423,6 +424,18 @@ const ReservationLink = ({
   );
 };
 
+const PanelTitle = ({ children }: { children: ReactNode }) => (
+  <Box
+    padding={4}
+    backgroundColor={colors.grey1}
+    css={`
+      border-bottom: 1px solid ${colors.grey3};
+    `}
+  >
+    <Text fontWeight="bold">{children}</Text>
+  </Box>
+);
+
 const BookingAvailabilitySection = ({
   calendarType,
   subEvents,
@@ -555,15 +568,7 @@ const BookingAvailabilitySection = ({
 
     return (
       <Panel key={`${subEvent.startDate}-${index}`}>
-        <Box
-          padding={4}
-          backgroundColor={colors.grey1}
-          css={`
-            border-bottom: 1px solid ${colors.grey3};
-          `}
-        >
-          <Text fontWeight="bold">{formatSubEventPeriod(subEvent)}</Text>
-        </Box>
+        <PanelTitle>{formatSubEventPeriod(subEvent)}</PanelTitle>
         <Stack spacing={4} padding={4}>
           <ReservationLink
             key={linkResetKey}
@@ -641,6 +646,8 @@ const BookingInfoStep = ({
   const [isSameLinksConfirmVisible, setIsSameLinksConfirmVisible] =
     useState(false);
   const [sameLinksSourceIndex, setSameLinksSourceIndex] = useState(0);
+  const [pendingGeneralLinkRemoval, setPendingGeneralLinkRemoval] =
+    useState<UrlLabelValue>();
   const queryClient = useQueryClient();
 
   const eventId = offerId;
@@ -709,6 +716,7 @@ const BookingInfoStep = ({
     calendarType === CalendarType.MULTIPLE;
   const isSingle = calendarType === CalendarType.SINGLE;
   const isMultiple = calendarType === CalendarType.MULTIPLE;
+  const hasGeneralLink = (isSingle || isMultiple) && !!bookingInfo?.url;
 
   useEffect(() => {
     if (linkMode !== undefined || !isMultiple) return;
@@ -1055,6 +1063,28 @@ const BookingInfoStep = ({
     setLinkResetKey((key) => key + 1);
   };
 
+  const handleChangeGeneralLink = (
+    url: string,
+    urlLabelType: UrlLabelValue,
+  ) => {
+    if (url === '') {
+      setPendingGeneralLinkRemoval(urlLabelType);
+      return;
+    }
+
+    handleChangeOfferBookingInfo(url, urlLabelType);
+  };
+
+  const handleConfirmGeneralLinkRemoval = () => {
+    handleChangeOfferBookingInfo('', pendingGeneralLinkRemoval);
+    setPendingGeneralLinkRemoval(undefined);
+  };
+
+  const handleCancelGeneralLinkRemoval = () => {
+    setPendingGeneralLinkRemoval(undefined);
+    setLinkResetKey((key) => key + 1);
+  };
+
   const handleChangeOfferBookingInfo = (url: string, urlLabelType: string) => {
     setOfferUrl(url);
     setSelectedUrlLabel(urlLabelType);
@@ -1152,6 +1182,34 @@ const BookingInfoStep = ({
         <Text fontWeight="bold" fontSize="1.1rem" color={SUBTITLE_COLOR}>
           {t('create.additionalInformation.booking_info.url')}
         </Text>
+        {hasGeneralLink && (
+          <Panel maxWidth="46rem">
+            <PanelTitle>
+              {t(
+                'create.additionalInformation.booking_info.general_link.title',
+              )}
+            </PanelTitle>
+            <Stack spacing={4} padding={4}>
+              <Text>
+                {t(
+                  'create.additionalInformation.booking_info.general_link.info',
+                )}
+              </Text>
+              <ReservationLink
+                key={linkResetKey}
+                idPrefix="general"
+                url={bookingInfo.url}
+                urlLabel={
+                  bookingInfo.urlLabel?.en
+                    ? getUrlLabelType(bookingInfo.urlLabel.en)
+                    : ''
+                }
+                urlLabelOptions={URL_LABELS}
+                onChangeBookingInfo={handleChangeGeneralLink}
+              />
+            </Stack>
+          </Panel>
+        )}
         {getOfferByIdQuery.data && !isMultiple && (
           <ReservationLink
             key={linkResetKey}
@@ -1186,6 +1244,30 @@ const BookingInfoStep = ({
           />
         )}
       </Stack>
+      <Modal
+        visible={pendingGeneralLinkRemoval !== undefined}
+        variant={ModalVariants.QUESTION}
+        size={ModalSizes.MD}
+        title={t(
+          'create.additionalInformation.booking_info.general_link_remove_confirm.title',
+        )}
+        confirmTitle={t(
+          'create.additionalInformation.booking_info.general_link_remove_confirm.confirm',
+        )}
+        cancelTitle={t(
+          'create.additionalInformation.booking_info.general_link_remove_confirm.cancel',
+        )}
+        onConfirm={handleConfirmGeneralLinkRemoval}
+        onClose={handleCancelGeneralLinkRemoval}
+      >
+        <Stack padding={4}>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.general_link_remove_confirm.body',
+            )}
+          </Text>
+        </Stack>
+      </Modal>
       <Modal
         visible={isSameLinksConfirmVisible}
         variant={ModalVariants.QUESTION}

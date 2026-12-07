@@ -456,6 +456,16 @@
           "separate": "Ich verwende separate Links pro Termin"
         },
         "managed_by_ticketmatic": "Verfügbarkeit und Warteliste werden von Ticketmatic verwaltet.",
+        "general_link": {
+          "title": "Allgemeiner Reservierungslink",
+          "info": "Dieser Link gilt für die gesamte Veranstaltung. Verwenden Sie vorzugsweise den Reservierungslink unten; diesen allgemeinen Link können Sie nach dem Löschen nicht erneut hinzufügen."
+        },
+        "general_link_remove_confirm": {
+          "title": "Allgemeinen Reservierungslink löschen?",
+          "body": "Der allgemeine Reservierungslink wird gelöscht und kann danach nicht mehr hinzugefügt werden. Reservierungslinks geben Sie beim Termin unten ein.",
+          "confirm": "Löschen",
+          "cancel": "Abbrechen"
+        },
         "same_links_confirm": {
           "title": "Dieselben Links für alle Zeiträume verwenden?",
           "body": "Ihre Zeiträume haben derzeit unterschiedliche Links zur Reservierungsseite und zur Warteliste. Wählen Sie die Links, die Sie für alle Zeiträume verwenden möchten. Die anderen Links werden gelöscht.",

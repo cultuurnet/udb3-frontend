@@ -458,6 +458,16 @@
           "separate": "J'utilise des liens différents par date"
         },
         "managed_by_ticketmatic": "La disponibilité et la liste d'attente sont gérées par Ticketmatic.",
+        "general_link": {
+          "title": "Lien de réservation général",
+          "info": "Ce lien s'applique à l'ensemble de l'activité. Utilisez de préférence le lien de réservation ci-dessous ; vous ne pourrez plus ajouter ce lien général après l'avoir supprimé."
+        },
+        "general_link_remove_confirm": {
+          "title": "Supprimer le lien de réservation général ?",
+          "body": "Le lien de réservation général sera supprimé et vous ne pourrez plus l'ajouter ensuite. Les liens de réservation se renseignent pour la date ci-dessous.",
+          "confirm": "Supprimer",
+          "cancel": "Annuler"
+        },
         "same_links_confirm": {
           "title": "Utiliser les mêmes liens pour toutes les périodes ?",
           "body": "Vos périodes ont actuellement des liens différents vers la page de réservation et la liste d'attente. Choisissez les liens que vous souhaitez utiliser pour toutes les périodes. Les autres liens seront supprimés.",

@@ -71,6 +71,46 @@ const recordSubEventsPatches = (page: Page) => {
   return bodies;
 };
 
+const setGeneralReservationLink = async (
+  page: Page,
+  eventId: string,
+  url: string,
+) => {
+  const token = (await page.context().cookies()).find(
+    ({ name }) => name === 'token',
+  )?.value;
+
+  const response = await page.request.put(
+    `${process.env.NEXT_PUBLIC_API_URL}/events/${eventId}/bookingInfo`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'X-Api-Key': process.env.NEXT_PUBLIC_API_KEY ?? '',
+      },
+      data: {
+        bookingInfo: {
+          url,
+          urlLabel: {
+            nl: 'Koop tickets',
+            fr: 'Achetez des tickets',
+            de: 'Tickets kaufen',
+            en: 'Buy tickets',
+          },
+        },
+      },
+    },
+  );
+
+  expect(response.ok()).toBe(true);
+};
+
+const waitForBookingInfoPut = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.url().includes('/bookingInfo') &&
+      response.request().method() === 'PUT',
+  );
+
 const waitForCalendarPut = (page: Page) =>
   page.waitForResponse(
     (response) =>
@@ -499,6 +539,90 @@ test.describe('Same link for all dates', () => {
 
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.locator('#all-dates-link')).toBeVisible();
+  });
+});
+
+test.describe('General reservation link', () => {
+  test('shows and updates a general link next to the links per date', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    const url = faker.internet.url();
+    const newUrl = faker.internet.url();
+
+    await setGeneralReservationLink(page, multipleEventId, url);
+
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+
+    await expect(
+      page.getByText('Algemene reservatielink', { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('#general-link')).toHaveValue(url);
+    await expect(page.locator('#all-dates-link')).toBeVisible();
+
+    await page.locator('#general-link').fill(newUrl);
+    const put = waitForBookingInfoPut(page);
+    await page.locator('#general-link').blur();
+    const request = (await put).request();
+
+    expect(request.postDataJSON().bookingInfo.url).toBe(newUrl);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#general-link')).toHaveValue(newUrl);
+  });
+
+  test('asks confirmation before removing the general link', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    const url = faker.internet.url();
+
+    await setGeneralReservationLink(page, singleEventId, url);
+
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+
+    await expect(page.locator('#offer-link')).toBeVisible();
+
+    const puts: unknown[] = [];
+    page.on('request', (request) => {
+      if (
+        request.url().includes('/bookingInfo') &&
+        request.method() === 'PUT'
+      ) {
+        puts.push(request.postDataJSON());
+      }
+    });
+
+    await page.locator('#general-link').fill('');
+    await page.locator('#general-link').blur();
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Annuleren' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#general-link')).toHaveValue(url);
+    expect(puts).toHaveLength(0);
+
+    await page.locator('#general-link').fill('');
+    await page.locator('#general-link').blur();
+
+    const put = waitForBookingInfoPut(page);
+    await dialog.getByRole('button', { name: 'Verwijderen' }).click();
+    const request = (await put).request();
+
+    expect(request.postDataJSON().bookingInfo.url).toBeUndefined();
+    await expect(page.locator('#general-link')).toHaveCount(0);
+
+    await page.reload();
+    await openReservationTab(page);
+
+    await expect(page.locator('#general-link')).toHaveCount(0);
   });
 });
 
