@@ -250,6 +250,43 @@ test.describe('Multiple-date event reservation', () => {
     }
   });
 
+  test('removes the reservation link of one date by saving the calendar', async ({
+    page,
+    baseURL,
+    multipleEventId,
+  }) => {
+    const urls = [faker.internet.url(), faker.internet.url()];
+
+    await page.goto(`${baseURL}/events/${multipleEventId}/edit`);
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    for (const [index, url] of urls.entries()) {
+      const id = `#subevent-${index}-link`;
+      await page.locator(id).fill(url);
+      const patch = waitForSubEventsPatch(page);
+      await page.locator(id).blur();
+      await patch;
+    }
+
+    await page.locator('#subevent-0-link').fill('');
+    const calendarPut = waitForCalendarPut(page);
+    await page.locator('#subevent-0-link').blur();
+    const { subEvent } = (await calendarPut).request().postDataJSON();
+
+    expect(subEvent[0].bookingInfo).toBeUndefined();
+    expect(subEvent[1].bookingInfo).toEqual(
+      expect.objectContaining({ url: urls[1] }),
+    );
+
+    await page.reload();
+    await openReservationTab(page);
+    await chooseSeparateLinks(page);
+
+    await expect(page.locator('#subevent-0-link')).toHaveValue('');
+    await expect(page.locator('#subevent-1-link')).toHaveValue(urls[1]);
+  });
+
   test('sets a waiting list url per subEvent', async ({
     page,
     baseURL,

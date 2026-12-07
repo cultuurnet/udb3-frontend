@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQueryClient } from '@tanstack/react-query';
+import { omit } from 'lodash';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -10,7 +11,10 @@ import { BookingAvailabilityType } from '@/constants/BookingAvailabilityType';
 import { CalendarType } from '@/constants/CalendarType';
 import { UrlLabelType } from '@/constants/UrlLabelType';
 import type { SubEventReservationChange } from '@/hooks/api/events';
-import { useChangeSubEventReservationMutation } from '@/hooks/api/events';
+import {
+  useChangeCalendarMutation,
+  useChangeSubEventReservationMutation,
+} from '@/hooks/api/events';
 import { useHolidaysWithToggle } from '@/hooks/api/holidays';
 import {
   useAddOfferBookingInfoMutation,
@@ -618,6 +622,48 @@ const toCachedBookingAvailability = (
   };
 };
 
+const applyReservationChange = (
+  subEvent: SubEvent,
+  change: SubEventReservationChange | undefined,
+): SubEvent => {
+  if (!change) return subEvent;
+
+  const withBookingInfo =
+    change.bookingInfo === undefined
+      ? subEvent
+      : change.bookingInfo.url
+        ? { ...subEvent, bookingInfo: change.bookingInfo }
+        : omit(subEvent, 'bookingInfo');
+
+  return {
+    ...withBookingInfo,
+    ...(change.bookingAvailability && {
+      bookingAvailability: toCachedBookingAvailability(
+        change.bookingAvailability,
+        subEvent.bookingAvailability,
+      ),
+    }),
+  };
+};
+
+const toCalendarSubEvent = ({
+  startDate,
+  endDate,
+  status,
+  bookingAvailability,
+  bookingInfo,
+  childcare,
+  hasOvernightStay,
+}: SubEvent) => ({
+  startDate,
+  endDate,
+  status,
+  bookingAvailability,
+  ...(bookingInfo?.url && { bookingInfo }),
+  ...(childcare && { childcare }),
+  ...(hasOvernightStay !== undefined && { hasOvernightStay }),
+});
+
 type SubEventBookingInfoChange = {
   subEventIndexes: number[];
   url: string;
@@ -868,6 +914,20 @@ const BookingInfoStep = ({
     });
   };
 
+  const restorePreviousOffer = (
+    _error: unknown,
+    _variables: unknown,
+    context: { previousOffer?: Offer } | undefined,
+  ) => {
+    if (context?.previousOffer) {
+      queryClient.setQueryData<Offer>(
+        [scope, { id: eventId }],
+        context.previousOffer,
+      );
+    }
+    setLinkResetKey((key) => key + 1);
+  };
+
   const changeSubEventReservationMutation =
     useChangeSubEventReservationMutation({
       onMutate: async ({
@@ -883,52 +943,80 @@ const BookingInfoStep = ({
           if (!offer?.subEvent) return offer;
           return {
             ...offer,
-            subEvent: offer.subEvent.map((subEvent, index) => {
-              const change = changes.find(({ id }) => id === index);
-              if (!change) return subEvent;
-
-              return {
-                ...subEvent,
-                ...(change.bookingInfo !== undefined && {
-                  bookingInfo: change.bookingInfo,
-                }),
-                ...(change.bookingAvailability && {
-                  bookingAvailability: toCachedBookingAvailability(
-                    change.bookingAvailability,
-                    subEvent.bookingAvailability,
-                  ),
-                }),
-              };
-            }),
+            subEvent: offer.subEvent.map((subEvent, index) =>
+              applyReservationChange(
+                subEvent,
+                changes.find(({ id }) => id === index),
+              ),
+            ),
           };
         });
 
         return { previousOffer };
       },
-      onError: (
-        _error,
-        _variables,
-        context: { previousOffer?: Offer } | undefined,
-      ) => {
-        if (context?.previousOffer) {
-          queryClient.setQueryData<Offer>(
-            [scope, { id: eventId }],
-            context.previousOffer,
-          );
-        }
-        setLinkResetKey((key) => key + 1);
-      },
+      onError: restorePreviousOffer,
       onSuccess: onSuccessfulChange,
     });
+
+  const changeCalendarMutation = useChangeCalendarMutation({
+    onMutate: async ({
+      updatedSubEvents,
+    }: {
+      updatedSubEvents: SubEvent[];
+    }) => {
+      const queryKey = [scope, { id: eventId }];
+      await queryClient.cancelQueries({ queryKey });
+      const previousOffer = queryClient.getQueryData<Offer>(queryKey);
+
+      queryClient.setQueryData<Offer>(queryKey, (offer) =>
+        offer ? { ...offer, subEvent: updatedSubEvents } : offer,
+      );
+
+      return { previousOffer };
+    },
+    onError: restorePreviousOffer,
+    onSuccess: onSuccessfulChange,
+  });
+
+  const saveSubEventReservationChanges = (
+    changes: SubEventReservationChange[],
+    options?: { onError: () => void },
+  ) => {
+    const removesBookingInfo = changes.some(
+      ({ id, bookingInfo }) =>
+        bookingInfo && !bookingInfo.url && !!subEvents[id]?.bookingInfo?.url,
+    );
+
+    if (!removesBookingInfo) {
+      changeSubEventReservationMutation.mutate({ eventId, changes }, options);
+      return;
+    }
+
+    const updatedSubEvents = subEvents.map((subEvent, index) =>
+      applyReservationChange(
+        subEvent,
+        changes.find(({ id }) => id === index),
+      ),
+    );
+
+    changeCalendarMutation.mutate(
+      {
+        id: eventId,
+        calendarType,
+        subEvent: updatedSubEvents.map(toCalendarSubEvent),
+        updatedSubEvents,
+      },
+      options,
+    );
+  };
 
   const handleChangeSubEventStatus = (
     subEventIndex: number,
     type: Values<typeof BookingAvailabilityType>,
   ) => {
-    changeSubEventReservationMutation.mutate({
-      eventId,
-      changes: [{ id: subEventIndex, bookingAvailability: { type } }],
-    });
+    saveSubEventReservationChanges([
+      { id: subEventIndex, bookingAvailability: { type } },
+    ]);
   };
 
   const handleChangeSubEventsWaitingListUrl = (
@@ -936,19 +1024,16 @@ const BookingInfoStep = ({
     waitingListUrl: string,
     onError: () => void,
   ) => {
-    changeSubEventReservationMutation.mutate(
-      {
-        eventId,
-        changes: subEventIndexes.map((id) => ({
-          id,
-          bookingAvailability: {
-            type:
-              subEvents[id]?.bookingAvailability?.type ??
-              BookingAvailabilityType.AVAILABLE,
-            waitingListUrl,
-          },
-        })),
-      },
+    saveSubEventReservationChanges(
+      subEventIndexes.map((id) => ({
+        id,
+        bookingAvailability: {
+          type:
+            subEvents[id]?.bookingAvailability?.type ??
+            BookingAvailabilityType.AVAILABLE,
+          waitingListUrl,
+        },
+      })),
       { onError },
     );
   };
@@ -968,9 +1053,8 @@ const BookingInfoStep = ({
         }
       : {};
 
-    changeSubEventReservationMutation.mutate({
-      eventId,
-      changes: subEventIndexes.map((id) => ({
+    saveSubEventReservationChanges(
+      subEventIndexes.map((id) => ({
         id,
         bookingInfo,
         ...(clearsAvailability && {
@@ -980,7 +1064,7 @@ const BookingInfoStep = ({
           },
         }),
       })),
-    });
+    );
   };
 
   const handleChangeSubEventBookingInfo = (
@@ -1028,9 +1112,8 @@ const BookingInfoStep = ({
       ? { url, urlLabel: source.bookingInfo.urlLabel }
       : {};
 
-    changeSubEventReservationMutation.mutate({
-      eventId,
-      changes: subEvents.map((subEvent, id) => {
+    saveSubEventReservationChanges(
+      subEvents.map((subEvent, id) => {
         const clearsAvailability =
           isTicketmaticUrl(url) && url !== subEvent.bookingInfo?.url;
 
@@ -1047,7 +1130,7 @@ const BookingInfoStep = ({
               },
         };
       }),
-    });
+    );
 
     setIsSameLinksConfirmVisible(false);
     setLinkMode(LinkModes.SAME);
