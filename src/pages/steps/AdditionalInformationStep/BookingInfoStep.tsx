@@ -38,7 +38,7 @@ import { getStackProps, Stack, StackProps } from '@/ui/Stack';
 import { SwitchVariants } from '@/ui/Switch';
 import { SwitchWithLabel } from '@/ui/SwitchWithLabel';
 import { Text } from '@/ui/Text';
-import { colors } from '@/ui/theme';
+import { colors, getGlobalBorderRadius } from '@/ui/theme';
 import { TimeSpanPicker } from '@/ui/TimeSpanPicker';
 import { formatDateToISO } from '@/utils/formatDateToISO';
 import { formatPeriod } from '@/utils/formatPeriod';
@@ -432,9 +432,11 @@ const ReservationLink = ({
 const PanelTitle = ({ children }: { children: ReactNode }) => (
   <Box
     padding={4}
-    backgroundColor={colors.grey1}
+    backgroundColor={colors.white}
     css={`
       border-bottom: 1px solid ${colors.grey3};
+      border-top-left-radius: ${getGlobalBorderRadius};
+      border-top-right-radius: ${getGlobalBorderRadius};
     `}
   >
     <Text fontWeight="bold">{children}</Text>
@@ -593,18 +595,20 @@ const BookingAvailabilitySection = ({
 
   return (
     <Stack spacing={4} maxWidth="46rem">
-      <RadioButtonGroup
-        name="reservation-link-mode"
-        selected={linkMode}
-        variant={RadioButtonVariants.SUCCESS}
-        onValueChange={(value) => onChangeLinkMode(value as LinkMode)}
-        items={Object.values(LinkModes).map((mode) => ({
-          value: mode,
-          label: t(
-            `create.additionalInformation.booking_info.link_mode.${mode}`,
-          ),
-        }))}
-      />
+      <Box>
+        <RadioButtonGroup
+          name="reservation-link-mode"
+          selected={linkMode}
+          variant={RadioButtonVariants.SUCCESS}
+          onValueChange={(value) => onChangeLinkMode(value as LinkMode)}
+          items={Object.values(LinkModes).map((mode) => ({
+            value: mode,
+            label: t(
+              `create.additionalInformation.booking_info.link_mode.${mode}`,
+            ),
+          }))}
+        />
+      </Box>
       {linkMode === LinkModes.SAME ? sameLinks : separateLinks}
     </Stack>
   );
