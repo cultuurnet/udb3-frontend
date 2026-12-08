@@ -505,7 +505,7 @@ const BookingAvailabilitySection = ({
       <Panel>
         <Stack spacing={4} padding={4}>
           <ReservationLink
-            key={`${linkResetKey}-${firstSubEvent?.bookingInfo?.url ?? ''}-${getUrlLabel(firstSubEvent)}`}
+            key={linkResetKey}
             idPrefix="all-dates"
             url={firstSubEvent?.bookingInfo?.url ?? ''}
             urlLabel={getUrlLabel(firstSubEvent)}
@@ -1134,6 +1134,7 @@ const BookingInfoStep = ({
 
     setIsSameLinksConfirmVisible(false);
     setLinkMode(LinkModes.SAME);
+    setLinkResetKey((key) => key + 1);
   };
 
   const handleConfirmTicketmaticChange = () => {
