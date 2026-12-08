@@ -131,7 +131,9 @@ const ReservationPreview = ({
   const hasContactInfo = !!(bookingInfo?.phone || bookingInfo?.email);
   const isMultiple = subEvents.length > 1;
   const reservationLinkInfo =
-    subEvents.length === 1 ? subEvents[0].bookingInfo : bookingInfo;
+    subEvents.length === 1 && subEvents[0].bookingInfo?.url
+      ? subEvents[0].bookingInfo
+      : bookingInfo;
   const hasLink = !!reservationLinkInfo?.url;
 
   const singleBookingAvailability = subEvents[0]?.bookingAvailability;
