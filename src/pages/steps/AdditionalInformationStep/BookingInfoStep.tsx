@@ -579,7 +579,7 @@ const BookingAvailabilitySection = ({
 
   return (
     <Stack spacing={4} maxWidth="46rem">
-      <Box>
+      <Box className="tw:mb-8!">
         <RadioButtonGroup
           name="reservation-link-mode"
           selected={linkMode}
@@ -1244,7 +1244,7 @@ const BookingInfoStep = ({
           {t('create.additionalInformation.booking_info.url')}
         </Text>
         {hasGeneralLink && (
-          <Panel maxWidth="46rem">
+          <Panel maxWidth="46rem" className="tw:mb-8!">
             <PanelTitle>
               {t(
                 'create.additionalInformation.booking_info.general_link.title',
