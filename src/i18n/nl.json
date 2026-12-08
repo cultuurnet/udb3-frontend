@@ -485,13 +485,14 @@
         },
         "general_link_remove_confirm": {
           "title": "Algemene reservatielink verwijderen?",
-          "body": "De algemene reservatielink wordt verwijderd en kan je daarna niet meer toevoegen. Reservatielinks vul je in bij de datum hieronder.",
+          "body": "De algemene reservatielink wordt verwijderd en kan je daarna niet meer toevoegen. Je kan dan wel een reservatielink invullen per moment.",
           "confirm": "Verwijderen",
           "cancel": "Annuleren"
         },
         "same_links_confirm": {
-          "title": "Dezelfde links voor alle periodes gebruiken?",
-          "body": "Je periodes hebben nu verschillende links naar de reservatiepagina en wachtlijst. Kies de links die je voor alle periodes wilt gebruiken. De andere links worden verwijderd.",
+          "title": "Dezelfde links voor alle momenten gebruiken?",
+          "body": "Je hebt voor verschillende momenten een aparte link naar reservatiepagina en wachtlijst ingevuld. Door ‘bevestigen’ te klikken, worden die verwijderd.",
+          "choose": "Kies hieronder welke links je wil gebruiken voor alle momenten.",
           "source": "Gebruik de links van",
           "confirm": "Bevestigen",
           "cancel": "Annuleren"

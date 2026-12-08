@@ -1349,6 +1349,11 @@ const BookingInfoStep = ({
               'create.additionalInformation.booking_info.same_links_confirm.body',
             )}
           </Text>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.same_links_confirm.choose',
+            )}
+          </Text>
           <FormElement
             id="same-links-source"
             label={t(

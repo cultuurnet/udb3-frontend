@@ -462,13 +462,14 @@
         },
         "general_link_remove_confirm": {
           "title": "Allgemeinen Reservierungslink löschen?",
-          "body": "Der allgemeine Reservierungslink wird gelöscht und kann danach nicht mehr hinzugefügt werden. Reservierungslinks geben Sie beim Termin unten ein.",
+          "body": "Der allgemeine Reservierungslink wird gelöscht und kann danach nicht mehr hinzugefügt werden. Sie können dann aber pro Termin einen Reservierungslink angeben.",
           "confirm": "Löschen",
           "cancel": "Abbrechen"
         },
         "same_links_confirm": {
-          "title": "Dieselben Links für alle Zeiträume verwenden?",
-          "body": "Ihre Zeiträume haben derzeit unterschiedliche Links zur Reservierungsseite und zur Warteliste. Wählen Sie die Links, die Sie für alle Zeiträume verwenden möchten. Die anderen Links werden gelöscht.",
+          "title": "Dieselben Links für alle Termine verwenden?",
+          "body": "Sie haben für verschiedene Termine einen eigenen Link zur Reservierungsseite und zur Warteliste angegeben. Wenn Sie auf „Bestätigen“ klicken, werden diese gelöscht.",
+          "choose": "Wählen Sie unten aus, welche Links Sie für alle Termine verwenden möchten.",
           "source": "Links verwenden von",
           "confirm": "Bestätigen",
           "cancel": "Abbrechen"

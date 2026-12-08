@@ -464,13 +464,14 @@
         },
         "general_link_remove_confirm": {
           "title": "Supprimer le lien de réservation général ?",
-          "body": "Le lien de réservation général sera supprimé et vous ne pourrez plus l'ajouter ensuite. Les liens de réservation se renseignent pour la date ci-dessous.",
+          "body": "Le lien de réservation général sera supprimé et vous ne pourrez plus l'ajouter ensuite. Vous pourrez toutefois indiquer un lien de réservation par moment.",
           "confirm": "Supprimer",
           "cancel": "Annuler"
         },
         "same_links_confirm": {
-          "title": "Utiliser les mêmes liens pour toutes les périodes ?",
-          "body": "Vos périodes ont actuellement des liens différents vers la page de réservation et la liste d'attente. Choisissez les liens que vous souhaitez utiliser pour toutes les périodes. Les autres liens seront supprimés.",
+          "title": "Utiliser les mêmes liens pour tous les moments ?",
+          "body": "Vous avez indiqué un lien distinct vers la page de réservation et la liste d'attente pour différents moments. En cliquant sur « Confirmer », ceux-ci seront supprimés.",
+          "choose": "Choisissez ci-dessous les liens à utiliser pour tous les moments.",
           "source": "Utiliser les liens de",
           "confirm": "Confirmer",
           "cancel": "Annuler"
