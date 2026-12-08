@@ -968,7 +968,7 @@ const BookingInfoStep = ({
 
   const saveSubEventReservationChanges = (
     changes: SubEventReservationChange[],
-    options?: { onError: () => void },
+    options?: { onError?: () => void; onSuccess?: () => void },
   ) => {
     const removesBookingInfo = changes.some(
       ({ id, bookingInfo }) =>
@@ -1107,11 +1107,11 @@ const BookingInfoStep = ({
               },
         };
       }),
+      { onSuccess: () => setLinkResetKey((key) => key + 1) },
     );
 
     setIsSameLinksConfirmVisible(false);
     setLinkMode(LinkModes.SAME);
-    setLinkResetKey((key) => key + 1);
   };
 
   const handleConfirmTicketmaticChange = () => {
