@@ -304,7 +304,6 @@ const hasSameLinks = (subEvents: SubEvent[]) => {
   const toLinks = (subEvent: SubEvent) =>
     [
       subEvent.bookingInfo?.url ?? '',
-      subEvent.bookingInfo?.urlLabel?.en ?? '',
       subEvent.bookingAvailability?.waitingListUrl ?? '',
     ].join('|');
 
@@ -316,15 +315,10 @@ const hasSameLinks = (subEvents: SubEvent[]) => {
 type BookingAvailabilitySectionProps = {
   calendarType: Offer['calendarType'] | undefined;
   subEvents: SubEvent[];
-  urlLabelOptions: UrlLabelOption[];
   linkResetKey: number;
   linkMode: LinkMode | undefined;
   onChangeLinkMode: (linkMode: LinkMode) => void;
-  onChangeBookingInfo: (
-    subEventIndexes: number[],
-    url: string,
-    urlLabel: UrlLabelValue,
-  ) => void;
+  onChangeBookingInfo: (subEventIndexes: number[], url: string) => void;
   onChangeStatus: (
     subEventIndex: number,
     type: Values<typeof BookingAvailabilityType>,
@@ -343,15 +337,15 @@ type UrlLabelOption = { label: string; value: UrlLabelValue };
 type ReservationLinkProps = BoxProps & {
   idPrefix: string;
   url: string;
-  urlLabel: UrlLabelValue;
-  urlLabelOptions: UrlLabelOption[];
+  urlLabel?: UrlLabelValue;
+  urlLabelOptions?: UrlLabelOption[];
   onChangeBookingInfo: (url: string, urlLabel: UrlLabelValue) => void;
 };
 
 const ReservationLink = ({
   idPrefix,
   url: initialUrl,
-  urlLabel: initialUrlLabel,
+  urlLabel: initialUrlLabel = '',
   urlLabelOptions,
   onChangeBookingInfo,
   ...boxProps
@@ -400,31 +394,33 @@ const ReservationLink = ({
           t('create.additionalInformation.booking_info.url_error')
         }
       />
-      <FormElement
-        className="tw:flex-1"
-        id={`${idPrefix}-url-label`}
-        label={t(
-          'create.additionalInformation.booking_info.url_label_dropdown_label',
-        )}
-        Component={
-          <Select
-            value={urlLabel}
-            disabled={!url}
-            onChange={(e) => {
-              const newUrlLabel = e.target.value as UrlLabelValue;
-              setUrlLabel(newUrlLabel);
-              if (hasInvalidUrl) return;
-              onChangeBookingInfo(url, newUrlLabel);
-            }}
-          >
-            {urlLabelOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        }
-      />
+      {urlLabelOptions && (
+        <FormElement
+          className="tw:flex-1"
+          id={`${idPrefix}-url-label`}
+          label={t(
+            'create.additionalInformation.booking_info.url_label_dropdown_label',
+          )}
+          Component={
+            <Select
+              value={urlLabel}
+              disabled={!url}
+              onChange={(e) => {
+                const newUrlLabel = e.target.value as UrlLabelValue;
+                setUrlLabel(newUrlLabel);
+                if (hasInvalidUrl) return;
+                onChangeBookingInfo(url, newUrlLabel);
+              }}
+            >
+              {urlLabelOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          }
+        />
+      )}
     </Inline>
   );
 };
@@ -446,7 +442,6 @@ const PanelTitle = ({ children }: { children: ReactNode }) => (
 const BookingAvailabilitySection = ({
   calendarType,
   subEvents,
-  urlLabelOptions,
   linkResetKey,
   linkMode,
   onChangeLinkMode,
@@ -462,11 +457,6 @@ const BookingAvailabilitySection = ({
     isTicketmaticUrl(subEvent?.bookingInfo?.url)
       ? t('create.additionalInformation.booking_info.managed_by_ticketmatic')
       : undefined;
-
-  const getUrlLabel = (subEvent: SubEvent | undefined) =>
-    subEvent?.bookingInfo?.urlLabel?.en
-      ? getUrlLabelType(subEvent.bookingInfo.urlLabel.en)
-      : '';
 
   const formatSubEventPeriod = (subEvent: SubEvent) =>
     formatPeriod(subEvent.startDate, subEvent.endDate, i18n.language, t);
@@ -511,10 +501,8 @@ const BookingAvailabilitySection = ({
             key={linkResetKey}
             idPrefix="all-dates"
             url={firstSubEvent?.bookingInfo?.url ?? ''}
-            urlLabel={getUrlLabel(firstSubEvent)}
-            urlLabelOptions={urlLabelOptions}
-            onChangeBookingInfo={(url, urlLabel) =>
-              onChangeBookingInfo(allSubEventIndexes, url, urlLabel)
+            onChangeBookingInfo={(url) =>
+              onChangeBookingInfo(allSubEventIndexes, url)
             }
           />
           <Inline spacing={4}>
@@ -581,11 +569,7 @@ const BookingAvailabilitySection = ({
             key={linkResetKey}
             idPrefix={idPrefix}
             url={subEvent.bookingInfo?.url ?? ''}
-            urlLabel={getUrlLabel(subEvent)}
-            urlLabelOptions={urlLabelOptions}
-            onChangeBookingInfo={(url, urlLabel) =>
-              onChangeBookingInfo([index], url, urlLabel)
-            }
+            onChangeBookingInfo={(url) => onChangeBookingInfo([index], url)}
           />
           {renderAvailabilityFields(subEvent, index, idPrefix)}
         </Stack>
@@ -672,7 +656,6 @@ const toCalendarSubEvent = ({
 type SubEventBookingInfoChange = {
   subEventIndexes: number[];
   url: string;
-  urlLabelType: UrlLabelValue;
   clearsAvailability: boolean;
 };
 
@@ -1046,17 +1029,9 @@ const BookingInfoStep = ({
   const saveSubEventBookingInfo = ({
     subEventIndexes,
     url,
-    urlLabelType,
     clearsAvailability,
   }: SubEventBookingInfoChange) => {
-    const bookingInfo = url
-      ? {
-          url,
-          urlLabel:
-            URL_LABEL_TRANSLATIONS[urlLabelType] ??
-            URL_LABEL_TRANSLATIONS.reserve,
-        }
-      : {};
+    const bookingInfo = url ? { url } : {};
 
     saveSubEventReservationChanges(
       subEventIndexes.map((id) => ({
@@ -1075,13 +1050,12 @@ const BookingInfoStep = ({
   const handleChangeSubEventBookingInfo = (
     subEventIndexes: number[],
     url: string,
-    urlLabelType: UrlLabelValue,
   ) => {
     const changedSubEvents = subEventIndexes.map((index) => subEvents[index]);
     const clearsAvailability =
       isTicketmaticUrl(url) &&
       changedSubEvents.some((subEvent) => url !== subEvent?.bookingInfo?.url);
-    const change = { subEventIndexes, url, urlLabelType, clearsAvailability };
+    const change = { subEventIndexes, url, clearsAvailability };
 
     const hasAvailabilityToClear = changedSubEvents.some(
       (subEvent) =>
@@ -1113,9 +1087,7 @@ const BookingInfoStep = ({
     const source = subEvents[sameLinksSourceIndex];
     const url = source?.bookingInfo?.url ?? '';
     const waitingListUrl = source?.bookingAvailability?.waitingListUrl ?? '';
-    const bookingInfo = url
-      ? { url, urlLabel: source.bookingInfo.urlLabel }
-      : {};
+    const bookingInfo = url ? { url } : {};
 
     saveSubEventReservationChanges(
       subEvents.map((subEvent, id) => {
@@ -1305,16 +1277,15 @@ const BookingInfoStep = ({
             idPrefix="offer"
             maxWidth="46rem"
             url={reservationLinkInfo?.url ?? ''}
-            urlLabel={
-              reservationLinkInfo?.urlLabel?.en
+            {...(!isSingle && {
+              urlLabel: reservationLinkInfo?.urlLabel?.en
                 ? getUrlLabelType(reservationLinkInfo.urlLabel.en)
-                : ''
-            }
-            urlLabelOptions={URL_LABELS}
+                : '',
+              urlLabelOptions: URL_LABELS,
+            })}
             onChangeBookingInfo={
               isSingle
-                ? (url, urlLabel) =>
-                    handleChangeSubEventBookingInfo([0], url, urlLabel)
+                ? (url) => handleChangeSubEventBookingInfo([0], url)
                 : handleChangeOfferBookingInfo
             }
           />
@@ -1323,7 +1294,6 @@ const BookingInfoStep = ({
           <BookingAvailabilitySection
             calendarType={calendarType}
             subEvents={subEvents}
-            urlLabelOptions={URL_LABELS}
             linkResetKey={linkResetKey}
             linkMode={linkMode}
             onChangeLinkMode={handleChangeLinkMode}

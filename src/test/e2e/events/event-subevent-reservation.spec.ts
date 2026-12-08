@@ -184,32 +184,6 @@ test.describe('Single-date event reservation', () => {
 
     await expect(page.locator('#offer-link')).toHaveValue(url);
   });
-
-  test('does not save an invalid reservation link when the button text changes', async ({
-    page,
-    baseURL,
-    singleEventId,
-  }) => {
-    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
-    await openReservationTab(page);
-    const patches = recordSubEventsPatches(page);
-
-    await page.locator('#offer-link').fill('not-a-url');
-    await page.locator('#offer-link').blur();
-
-    await expect(page.getByText('Geen geldige url')).toBeVisible();
-
-    await page
-      .locator('#offer-url-label')
-      .selectOption({ label: 'Koop tickets' });
-
-    expect(patches).toHaveLength(0);
-
-    await page.reload();
-    await openReservationTab(page);
-
-    await expect(page.locator('#offer-link')).toHaveValue('');
-  });
 });
 
 test.describe('Multiple-date event reservation', () => {
@@ -228,9 +202,7 @@ test.describe('Multiple-date event reservation', () => {
 
     for (const [index, url] of urls.entries()) {
       const id = `#subevent-${index}-link`;
-      await expect(page.locator(`#subevent-${index}-url-label`)).toBeDisabled();
       await page.locator(id).fill(url);
-      await expect(page.locator(`#subevent-${index}-url-label`)).toBeEnabled();
       const patch = waitForSubEventsPatch(page);
       await page.locator(id).blur();
       const request = (await patch).request();

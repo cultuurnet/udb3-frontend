@@ -224,10 +224,6 @@ test('create event with all possible fields filled in', async ({
   await page.locator('#all-dates-link').click();
   await page.locator('#all-dates-link').fill(dummyEvent.bookingInfo.url);
 
-  await page
-    .locator('#all-dates-url-label')
-    .selectOption({ label: 'Koop tickets' });
-
   await page.getByLabel('Er is een vaste reservatieperiode').check();
 
   const startReservationDate = faker.date.future();
