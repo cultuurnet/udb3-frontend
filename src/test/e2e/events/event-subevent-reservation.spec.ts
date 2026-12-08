@@ -228,7 +228,9 @@ test.describe('Multiple-date event reservation', () => {
 
     for (const [index, url] of urls.entries()) {
       const id = `#subevent-${index}-link`;
+      await expect(page.locator(`#subevent-${index}-url-label`)).toBeDisabled();
       await page.locator(id).fill(url);
+      await expect(page.locator(`#subevent-${index}-url-label`)).toBeEnabled();
       const patch = waitForSubEventsPatch(page);
       await page.locator(id).blur();
       const request = (await patch).request();

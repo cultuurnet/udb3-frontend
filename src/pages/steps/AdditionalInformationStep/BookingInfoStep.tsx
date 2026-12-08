@@ -409,6 +409,7 @@ const ReservationLink = ({
         Component={
           <Select
             value={urlLabel}
+            disabled={!url}
             onChange={(e) => {
               const newUrlLabel = e.target.value as UrlLabelValue;
               setUrlLabel(newUrlLabel);
