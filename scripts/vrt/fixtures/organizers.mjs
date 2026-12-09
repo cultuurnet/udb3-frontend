@@ -9,6 +9,7 @@ import { MOCK_API_ORIGIN, pagedCollection } from './mock-api.mjs';
 // global.mjs constrains ORGANISATIES_BEWERKEN to these two ids, so a third
 // organizer renders the preview without its edit button.
 const OWNED_ORGANIZER_IDS = ['vrt-mock-organizer-1', 'vrt-mock-organizer-2'];
+const ORGANIZER_WITHOUT_OWNERSHIPS_ID = OWNED_ORGANIZER_IDS[1];
 const SUGGESTED_ORGANIZER_ID = 'vrt-mock-organizer-3';
 const UITPAS_ORGANIZER_ID = 'vrt-mock-organizer-4';
 
@@ -316,6 +317,12 @@ export const organizersApiFixtures = [
     method: 'GET',
     path: ANY_ORGANIZER_PATH,
     response: vrtMockOrganizer,
+  },
+  {
+    method: 'GET',
+    path: '/ownerships/',
+    query: (params) => params.get('itemId') === ORGANIZER_WITHOUT_OWNERSHIPS_ID,
+    response: pagedCollection([]),
   },
   {
     method: 'GET',
