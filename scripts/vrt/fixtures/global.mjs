@@ -1,5 +1,6 @@
 import { PermissionTypes } from '../../../src/constants/PermissionTypes.ts';
 import { formatPermission } from '../../../src/utils/formatPermission.ts';
+import { vrtMockImageUrls } from './images.mjs';
 
 export const MODERATION_LABEL = 'vrt-mock-moderatie';
 
@@ -70,8 +71,18 @@ const globalEventsToModerateFixture = {
 
 const globalAnnouncementsFixture = {
   data: [
-    { uid: 'vrt-mock-announcement-1', title: 'VRT mock announcement 1' },
-    { uid: 'vrt-mock-announcement-2', title: 'VRT mock announcement 2' },
+    {
+      uid: 'vrt-mock-announcement-1',
+      title: 'VRT mock nieuwigheid — actief',
+      body: '<p>VRT mock nieuwigheid met <strong>vetgedrukte tekst</strong> en een <a href="https://vrt-mock.example/nieuws">link</a>.</p><ul><li>VRT mock eerste punt</li><li>VRT mock tweede punt</li></ul>',
+      image: vrtMockImageUrls.landscape,
+      callToAction: 'https://vrt-mock.example/probeer',
+      callToActionLabel: 'VRT mock probeer het',
+    },
+    {
+      uid: 'vrt-mock-announcement-2',
+      title: 'VRT mock nieuwigheid — niet gezien',
+    },
   ],
 };
 
