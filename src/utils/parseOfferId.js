@@ -1,3 +1,3 @@
-const parseOfferId = (id) => id.split('/').pop();
+const parseOfferId = (id) => id?.split('/').pop();
 
 export { parseOfferId };
