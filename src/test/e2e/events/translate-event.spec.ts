@@ -15,9 +15,6 @@ test.describe.serial('Event translation', () => {
 
   test.beforeAll(async ({ browser, baseURL }) => {
     const context = await browser.newContext();
-    await context.addCookies([
-      { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
-    ]);
     const page = await context.newPage();
 
     await createBasicEvent(
@@ -48,11 +45,6 @@ test.describe.serial('Event translation', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await page
-      .context()
-      .addCookies([
-        { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
-      ]);
     await page.goto(translateUrl);
     await page.waitForLoadState('networkidle');
   });

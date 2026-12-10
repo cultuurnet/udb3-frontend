@@ -10,17 +10,6 @@ const calendar = nl.create.calendar;
 const childcare = calendar.days.childcare;
 const kinderopvangType = nl.eventTypes['K7mPx3nQrT9bWfH2zL5cYv'];
 
-test.beforeEach(async ({ context }) => {
-  await context.addCookies([
-    {
-      name: 'ff_boa',
-      value: 'true',
-      domain: 'localhost',
-      path: '/',
-    },
-  ]);
-});
-
 const dummyEvent = {
   name: 'E2E test event with childcare hours',
   address: {

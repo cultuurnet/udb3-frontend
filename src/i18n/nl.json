@@ -13,13 +13,6 @@
     "new_features": "Nieuw in UiTdatabank",
     "no_features": "Er zijn momenteel geen nieuwigheden."
   },
-  "boa": {
-    "title": "Welkom bij het piloottraject BOA in UiTdatabank",
-    "paragraph1": "Leuk dat je meedoet! Om de vernieuwde invoerschermen voor buitenschoolse opvang en activiteiten (BOA) te kunnen testen, moeten we deze functionaliteiten even 'aanzetten' voor jou.",
-    "paragraph2": "Door op de knop hieronder te klikken, stellen we veilig op de achtergrond in dat jij deelneemt aan de piloot. Zo 'onthoudt' jouw webbrowser dat jij toegang krijgt tot de nieuwe velden (zoals opvanguren, geboortejaren en veelgestelde vragen).",
-    "button": "Start met testen",
-    "button_stop": "Stop met testen"
-  },
   "bookingAvailability": {
     "actions": {
       "cancel": "Annuleren",
@@ -145,10 +138,7 @@
         "with_start_and_end_date": "Met start-en einddatum",
         "permanent": "Permanent",
         "period_too_short": "Voor activiteiten die korter dan 2 weken duren, kies je best de optie 'Op specifieke data'.",
-        "opening_hours": "Openingsuren",
         "hours": "Uren",
-        "button_change_opening_hours": "Openingsuren wijzigen",
-        "button_add_opening_hours": "Openingsuren toevoegen",
         "button_add_hours": "Uren toevoegen",
         "overview": {
           "edit": "Bewerken",
@@ -205,7 +195,6 @@
         }
       },
       "opening_hours_modal": {
-        "button_add": "Meer openingstijden toevoegen",
         "button_add_hours": "Meer uren toevoegen",
         "button_cancel": "Annuleren",
         "button_confirm": "Opslaan",
@@ -389,7 +378,6 @@
         "or_choose_category": "Of kies een leeftijdscategorie",
         "error_max_lower_than_min": "De maximumleeftijd kan niet lager zijn dan de minimumleeftijd.",
         "error_max_age": "De ingevoerde leeftijd kan maximum 120 jaar zijn.",
-        "error_no_min_age": "Gelieve een minimum leeftijd in te vullen",
         "error_invalid": "De opgegeven leeftijd is niet geldig.",
         "error_decimal": "Je kan geen kommagetal invoeren",
         "children_only": {
@@ -1094,9 +1082,6 @@
         "accessibility": "Begeleid vervoer is succesvol gewijzigd"
       }
     }
-  },
-  "banner": {
-    "maintenance": "Op maandagavond 2 november zal je ergens tussen 22u en 22u30 de UiT-databank even niet kunnen gebruiken door een klein onderhoud. We schatten een kwartiertje werk in. Bedankt voor je begrip."
   },
   "dashboard": {
     "actions": {

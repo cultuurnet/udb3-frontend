@@ -1,18 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DeepPartial, Path, useForm, UseFormProps } from 'react-hook-form';
+import { DeepPartial, Path, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 import { isEmptyObject } from '@/types/EmptyObject';
 
 import { FormDataUnion, StepsConfiguration } from '../Steps';
 
-type Config = {
-  formConfiguration?: UseFormProps<FormDataUnion>;
-};
-
 const useParseStepConfiguration = (
   configurations: Array<StepsConfiguration>,
-  { formConfiguration = {} }: Config = {},
 ) => {
   const schema = yup
     .object(
@@ -46,7 +41,6 @@ const useParseStepConfiguration = (
   const form = useForm<FormDataUnion>({
     resolver,
     defaultValues: isEmptyObject(defaultValues) ? undefined : defaultValues,
-    ...formConfiguration,
   });
 
   return { form };

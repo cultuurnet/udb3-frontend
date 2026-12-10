@@ -9,10 +9,6 @@ import { suppressHydrationErrors } from '../helpers/suppress-hydration-errors';
 const calendar = nl.create.calendar;
 const age = nl.create.name_and_age.age;
 
-const cookies = [
-  { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
-];
-
 const timestamp = Date.now();
 
 const dummyEvent = {
@@ -50,7 +46,6 @@ test.describe.serial('Event Preview Content', () => {
 
   test.beforeAll(async ({ browser, baseURL }) => {
     const context = await browser.newContext();
-    await context.addCookies(cookies);
     const page = await context.newPage();
     suppressHydrationErrors(page);
 
@@ -92,7 +87,6 @@ test.describe.serial('Event Preview Content', () => {
     test.setTimeout(120_000);
 
     const context = await browser.newContext();
-    await context.addCookies(cookies);
     const page = await context.newPage();
     suppressHydrationErrors(page);
 
@@ -219,8 +213,7 @@ test.describe.serial('Event Preview Content', () => {
     await context.close();
   });
 
-  test.beforeEach(async ({ context, page }) => {
-    await context.addCookies(cookies);
+  test.beforeEach(async ({ page }) => {
     suppressHydrationErrors(page);
     await page.goto(eventPreviewUrl);
     await page.getByRole('button', { name: 'Bewerken' }).waitFor();
@@ -391,7 +384,6 @@ test.describe.serial('Event Preview Booking Info - Single Date', () => {
     test.setTimeout(60_000);
 
     const context = await browser.newContext();
-    await context.addCookies(cookies);
     const page = await context.newPage();
     suppressHydrationErrors(page);
 
@@ -415,8 +407,7 @@ test.describe.serial('Event Preview Booking Info - Single Date', () => {
     await context.close();
   });
 
-  test.beforeEach(async ({ context, page }) => {
-    await context.addCookies(cookies);
+  test.beforeEach(async ({ page }) => {
     suppressHydrationErrors(page);
     await page.goto(singleDateEventPreviewUrl);
     await page.getByRole('button', { name: 'Bewerken' }).waitFor();

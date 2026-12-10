@@ -5,7 +5,6 @@ import nl from '../../../i18n/nl.json';
 
 test.beforeEach(async ({ context }) => {
   await context.addCookies([
-    { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
     {
       name: 'ff_ai_label',
       value: 'true',

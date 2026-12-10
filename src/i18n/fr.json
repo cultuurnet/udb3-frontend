@@ -13,13 +13,6 @@
     "new_features": "Nouveau dans UiTdatabank",
     "no_features": "Il n'y a actuellement aucune nouveauté."
   },
-  "boa": {
-    "title": "Bienvenue dans le projet pilote BOA dans l'UiTdatabank",
-    "paragraph1": "Super de vous voir participer ! Pour tester les nouveaux écrans de saisie pour l'accueil extrascolaire et les activités (BOA), nous devons activer ces fonctionnalités pour vous.",
-    "paragraph2": "En cliquant sur le bouton ci-dessous, nous configurons en toute sécurité en arrière-plan votre participation au projet pilote. Ainsi, votre navigateur web se souviendra que vous avez accès aux nouveaux champs (comme les heures d'accueil, les années de naissance et les questions fréquentes).",
-    "button": "Commencer les tests",
-    "button_stop": "Arrêter les tests"
-  },
   "bookingAvailability": {
     "actions": {
       "cancel": "Annuler",
@@ -143,10 +136,7 @@
         "with_start_and_end_date": "Avec date de début et de fin",
         "permanent": "En permanence",
         "period_too_short": "Pour les activités d'une durée inférieure à 2 semaines, il est préférable de choisir l'option 'Sur des dates spécifiques'.",
-        "opening_hours": "Heures d 'ouverture",
         "hours": "Heures",
-        "button_change_opening_hours": "Modifier les heures d'ouverture",
-        "button_add_opening_hours": "Ajouter des heures d'ouverture",
         "button_add_hours": "Ajouter des heures",
         "overview": {
           "edit": "Modifier",
@@ -203,7 +193,6 @@
         }
       },
       "opening_hours_modal": {
-        "button_add": "Ajouter plus d'heures d'ouverture",
         "button_add_hours": "Ajouter plus d'heures",
         "button_cancel": "Annuler",
         "button_confirm": "Sauvegarder",
@@ -379,7 +368,6 @@
         "or_choose_category": "Ou choisissez une catégorie d'âge",
         "error_max_lower_than_min": "L'âge maximum ne peut être inférieur à l'âge minimum.",
         "error_max_age": "L'âge saisi peut être au maximum de 120 ans.",
-        "error_no_min_age": "Veuillez entrer un âge minimum",
         "error_invalid": "L'âge spécifié n'est pas valide.",
         "error_decimal": "Vous ne pouvez pas saisir un nombre décimal",
         "children_only": {
@@ -1059,9 +1047,6 @@
         "accessibility": "Le transport accompagné a été modifié avec succès"
       }
     }
-  },
-  "banner": {
-    "maintenance": "Le lundi soir 2 novembre, entre 22h et 22h30, vous ne pourrez temporairement pas utiliser l'UiT-databank en raison d'une petite maintenance. Nous estimons l'intervention à environ un quart d'heure. Merci de votre compréhension."
   },
   "dashboard": {
     "actions": {

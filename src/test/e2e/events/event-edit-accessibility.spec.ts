@@ -66,10 +66,7 @@ const openAccessibilityTab = async (page: Page, baseURL: string) => {
 test.describe('Event Edit - Accessibility', () => {
   test.describe.configure({ mode: 'serial', timeout: 120_000 });
 
-  test.beforeEach(async ({ context, page, baseURL }) => {
-    await context.addCookies([
-      { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
-    ]);
+  test.beforeEach(async ({ page, baseURL }) => {
     await openAccessibilityTab(page, baseURL);
     await removeDepartureLocations(page);
   });

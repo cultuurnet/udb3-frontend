@@ -11,7 +11,7 @@ import {
   CULTUURKUUR_THEME_ERROR,
   CULTUURKUUR_TYPE_ERROR,
 } from '@/constants/Cultuurkuur';
-import { boaTypes, cultuurkuurTypes, EventTypes } from '@/constants/EventTypes';
+import { cultuurkuurTypes, EventTypes } from '@/constants/EventTypes';
 import { OfferType, OfferTypes } from '@/constants/OfferType';
 import {
   useChangeOfferThemeMutation,
@@ -20,7 +20,6 @@ import {
 import { useGetEntityByIdAndScope } from '@/hooks/api/scope';
 import { EventType } from '@/hooks/api/terms';
 import { useGetTypesByScopeQuery } from '@/hooks/api/types';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { Event } from '@/types/Event';
 import { Term } from '@/types/Offer';
 import { Alert, AlertVariants } from '@/ui/Alert';
@@ -243,8 +242,6 @@ const EventTypeAndThemeStep = ({
     name: 'typeAndTheme',
   });
 
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
-
   const getTypesByScopeQuery = useGetTypesByScopeQuery({
     scope,
   });
@@ -260,15 +257,8 @@ const EventTypeAndThemeStep = ({
     if (isCultuurkuurEvent) {
       return sortedTypes.filter((type) => cultuurkuurTypes.includes(type.id));
     }
-    return isBoaEnabled
-      ? sortedTypes
-      : sortedTypes.filter((type) => !boaTypes.includes(type.id));
-  }, [
-    getTypesByScopeQuery.data,
-    sortByLocalizedName,
-    isCultuurkuurEvent,
-    isBoaEnabled,
-  ]);
+    return sortedTypes;
+  }, [getTypesByScopeQuery.data, sortByLocalizedName, isCultuurkuurEvent]);
 
   const themes = useMemo(
     () =>
