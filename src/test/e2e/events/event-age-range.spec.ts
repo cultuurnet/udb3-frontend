@@ -27,12 +27,6 @@ const test = base.extend<TestFixtures>({
   },
 });
 
-test.beforeEach(async ({ context }) => {
-  await context.addCookies([
-    { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
-  ]);
-});
-
 const adultsCategory = `${age.adults} ${AgeRanges.ADULTS.label}`;
 const kidsCategory = `${age.kids} ${AgeRanges.KIDS.label}`;
 

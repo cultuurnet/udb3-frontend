@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { BookingAvailabilityType } from '@/constants/BookingAvailabilityType';
 import { OfferStatus } from '@/constants/OfferStatus';
 import { useHolidaysWithToggle } from '@/hooks/api/holidays';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { Alert, AlertVariants } from '@/ui/Alert';
 import { Button, ButtonSizes, ButtonVariants } from '@/ui/Button';
 import { DatePeriodPicker } from '@/ui/DatePeriodPicker';
@@ -81,15 +80,13 @@ export const Days = ({
   ...props
 }: DaysProps) => {
   const { t } = useTranslation();
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
 
   const days = useCalendarSelector((state) => state.context.days);
   const { apiHolidays, onShowHolidaysChange } = useHolidaysWithToggle();
 
   const isOneOrMoreDays = useIsOneOrMoreDays();
-  const isOvernightStayVisible =
-    isOneOrMoreDays && showOvernightStay && isBoaEnabled;
-  const isChildcareVisible = isOneOrMoreDays && isBoaEnabled && showChildcare;
+  const isOvernightStayVisible = isOneOrMoreDays && showOvernightStay;
+  const isChildcareVisible = isOneOrMoreDays && showChildcare;
 
   const subEventErrors = errors.calendar?.subEvent ?? [];
   const timesErrors = subEventErrors.map((error) => {
@@ -144,7 +141,7 @@ export const Days = ({
               <div className="tw:flex tw:flex-col tw:items-start tw:gap-y-6 tw:@6xl:flex-row tw:@6xl:flex-wrap tw:@6xl:items-end tw:@6xl:gap-x-6">
                 <div className={fieldsGroup}>
                   <DatePeriodPicker
-                    showHolidaysToggle={isBoaEnabled}
+                    showHolidaysToggle
                     className="tw:flex-wrap tw:gap-y-6"
                     id={`calendar-step-day-${day.id}`}
                     dateStart={new Date(day.startDate)}

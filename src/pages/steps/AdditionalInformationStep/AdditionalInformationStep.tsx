@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { AudienceTypes } from '@/constants/AudienceType';
 import { Scope, ScopeTypes } from '@/constants/OfferType';
 import { useGetOfferByIdQuery } from '@/hooks/api/offers';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { CultuurKuurStep } from '@/pages/steps/AdditionalInformationStep/CultuurKuurStep';
 import { LabelsStep } from '@/pages/steps/AdditionalInformationStep/LabelsStep';
 import { PhysicalLocationStep } from '@/pages/steps/AdditionalInformationStep/PhysicalLocationStep';
@@ -175,10 +174,9 @@ const TabTitle = ({
   ...props
 }: TabTitleProps) => {
   const { t } = useTranslation();
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
 
   const defaultTitleKey =
-    isBoaEnabled && scope === ScopeTypes.EVENTS && field === Fields.DESCRIPTION
+    scope === ScopeTypes.EVENTS && field === Fields.DESCRIPTION
       ? 'create.additionalInformation.description.title_with_faq'
       : `create.additionalInformation.${field}.title`;
 
@@ -248,7 +246,6 @@ const AdditionalInformationStep = ({
 }: Props) => {
   const { asPath, ...router } = useRouter();
   const containerRef = useRef(null);
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
 
   const queryClient = useQueryClient();
 
@@ -290,12 +287,11 @@ const AdditionalInformationStep = ({
 
   useEffect(() => {
     if (!offer) return;
-    const isAccessibilityTabVisible = isChildrenOnly && isBoaEnabled;
-    if (isAccessibilityTabVisible) return;
+    if (isChildrenOnly) return;
     if (tab !== Fields.ACCESSIBILITY) return;
     setTab(Fields.DESCRIPTION);
     router.replace({ hash: Fields.DESCRIPTION }, undefined, { shallow: true });
-  }, [offer, isChildrenOnly, isBoaEnabled, router, tab]);
+  }, [offer, isChildrenOnly, router, tab]);
 
   useEffect(() => {
     if (!offerId) return;
@@ -370,8 +366,7 @@ const AdditionalInformationStep = ({
 
             if (field === 'audience' && isCultuurkuurEvent) return null;
 
-            if (field === 'accessibility' && (!isChildrenOnly || !isBoaEnabled))
-              return null;
+            if (field === 'accessibility' && !isChildrenOnly) return null;
 
             return (
               <Tabs.Tab

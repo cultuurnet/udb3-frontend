@@ -15,7 +15,6 @@ import { OfferType, OfferTypes } from '@/constants/OfferType';
 import { useGetEventByIdQuery } from '@/hooks/api/events';
 import { useGetPlaceByIdQuery } from '@/hooks/api/places';
 import { useGetTypesByScopeQuery } from '@/hooks/api/types';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { useToast } from '@/hooks/useToast';
 import {
   locationStepConfiguration,
@@ -106,7 +105,6 @@ const StepsForm = ({
   label,
 }: StepsFormProps) => {
   const { t } = useTranslation();
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
   const [isDuplicateButtonDisabled, setIsDuplicateButtonDisabled] =
     useState(true);
   const [fetchErrors, setFetchErrors] = useState<Record<string, FetchError>>();
@@ -153,9 +151,7 @@ const StepsForm = ({
     return configurations;
   };
 
-  const { form } = useParseStepConfiguration(getStepConfigurations(), {
-    formConfiguration: { context: { isBoaEnabled } },
-  });
+  const { form } = useParseStepConfiguration(getStepConfigurations());
 
   const { handleSubmit, reset } = form;
 
