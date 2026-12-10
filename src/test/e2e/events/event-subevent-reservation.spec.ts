@@ -76,12 +76,6 @@ const setWaitingListUrl = async (page: Page, id: string, url: string) => {
   return (await patch).request();
 };
 
-test.beforeEach(async ({ context }) => {
-  await context.addCookies([
-    { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
-  ]);
-});
-
 test.describe('Single-date event reservation', () => {
   test('stores a waiting list url on the subEvent level', async ({
     page,
