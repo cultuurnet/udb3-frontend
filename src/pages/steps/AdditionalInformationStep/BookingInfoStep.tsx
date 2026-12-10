@@ -31,14 +31,14 @@ import { FormElement } from '@/ui/FormElement';
 import { getInlineProps, Inline } from '@/ui/Inline';
 import { Input } from '@/ui/Input';
 import { Modal, ModalSizes, ModalVariants } from '@/ui/Modal';
-import { Panel } from '@/ui/Panel';
 import { RadioButtonGroup, RadioButtonVariants } from '@/ui/RadioButtonGroup';
 import { Select } from '@/ui/Select';
+import { cn } from '@/ui/shadcn/utils';
 import { getStackProps, Stack, StackProps } from '@/ui/Stack';
 import { SwitchVariants } from '@/ui/Switch';
 import { SwitchWithLabel } from '@/ui/SwitchWithLabel';
 import { Text } from '@/ui/Text';
-import { colors, getGlobalBorderRadius } from '@/ui/theme';
+import { colors } from '@/ui/theme';
 import { TimeSpanPicker } from '@/ui/TimeSpanPicker';
 import { formatDateToISO } from '@/utils/formatDateToISO';
 import { formatPeriod } from '@/utils/formatPeriod';
@@ -425,18 +425,30 @@ const ReservationLink = ({
   );
 };
 
-const PanelTitle = ({ children }: { children: ReactNode }) => (
-  <Box
-    padding={4}
-    backgroundColor={colors.white}
-    css={`
-      border-bottom: 1px solid ${colors.grey3};
-      border-top-left-radius: ${getGlobalBorderRadius};
-      border-top-right-radius: ${getGlobalBorderRadius};
-    `}
+const ReservationCard = ({
+  title,
+  className,
+  children,
+}: {
+  title?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) => (
+  <div
+    className={cn(
+      'tw:overflow-hidden tw:rounded-lg tw:border tw:border-border tw:bg-panel',
+      className,
+    )}
   >
-    <Text fontWeight="bold">{children}</Text>
-  </Box>
+    {title && (
+      <div className="tw:border-b tw:border-border tw:px-3 tw:py-3">
+        <Text fontWeight="bold">{title}</Text>
+      </div>
+    )}
+    <div className="tw:flex tw:flex-col tw:gap-4 tw:p-3 tw:pb-5">
+      {children}
+    </div>
+  </div>
 );
 
 const BookingAvailabilitySection = ({
@@ -495,8 +507,8 @@ const BookingAvailabilitySection = ({
 
   const sameLinks = (
     <Stack spacing={5}>
-      <Panel>
-        <Stack spacing={4} padding={4}>
+      <Box>
+        <ReservationCard>
           <ReservationLink
             key={linkResetKey}
             idPrefix="all-dates"
@@ -524,8 +536,8 @@ const BookingAvailabilitySection = ({
             />
             <Box className="tw:flex-1" />
           </Inline>
-        </Stack>
-      </Panel>
+        </ReservationCard>
+      </Box>
       <Stack>
         <Text fontWeight="bold" paddingBottom={4}>
           {renderLabel(
@@ -562,18 +574,18 @@ const BookingAvailabilitySection = ({
     const idPrefix = `subevent-${index}`;
 
     return (
-      <Panel key={`${subEvent.startDate}-${index}`}>
-        <PanelTitle>{formatSubEventPeriod(subEvent)}</PanelTitle>
-        <Stack spacing={4} padding={4}>
-          <ReservationLink
-            key={linkResetKey}
-            idPrefix={idPrefix}
-            url={subEvent.bookingInfo?.url ?? ''}
-            onChangeBookingInfo={(url) => onChangeBookingInfo([index], url)}
-          />
-          {renderAvailabilityFields(subEvent, index, idPrefix)}
-        </Stack>
-      </Panel>
+      <ReservationCard
+        key={`${subEvent.startDate}-${index}`}
+        title={formatSubEventPeriod(subEvent)}
+      >
+        <ReservationLink
+          key={linkResetKey}
+          idPrefix={idPrefix}
+          url={subEvent.bookingInfo?.url ?? ''}
+          onChangeBookingInfo={(url) => onChangeBookingInfo([index], url)}
+        />
+        {renderAvailabilityFields(subEvent, index, idPrefix)}
+      </ReservationCard>
     );
   });
 
@@ -593,7 +605,11 @@ const BookingAvailabilitySection = ({
           }))}
         />
       </Box>
-      {linkMode === LinkModes.SAME ? sameLinks : separateLinks}
+      {linkMode === LinkModes.SAME ? (
+        sameLinks
+      ) : (
+        <div className="tw:flex tw:flex-col tw:gap-4">{separateLinks}</div>
+      )}
     </Stack>
   );
 };
@@ -1244,32 +1260,28 @@ const BookingInfoStep = ({
           {t('create.additionalInformation.booking_info.url')}
         </Text>
         {hasGeneralLink && (
-          <Panel maxWidth="46rem" className="tw:mb-8!">
-            <PanelTitle>
-              {t(
-                'create.additionalInformation.booking_info.general_link.title',
-              )}
-            </PanelTitle>
-            <Stack spacing={4} padding={4}>
-              <Text>
-                {t(
-                  'create.additionalInformation.booking_info.general_link.info',
-                )}
-              </Text>
-              <ReservationLink
-                key={linkResetKey}
-                idPrefix="general"
-                url={bookingInfo.url}
-                urlLabel={
-                  bookingInfo.urlLabel?.en
-                    ? getUrlLabelType(bookingInfo.urlLabel.en)
-                    : ''
-                }
-                urlLabelOptions={URL_LABELS}
-                onChangeBookingInfo={handleChangeGeneralLink}
-              />
-            </Stack>
-          </Panel>
+          <ReservationCard
+            className="tw:mb-8! tw:max-w-[46rem]"
+            title={t(
+              'create.additionalInformation.booking_info.general_link.title',
+            )}
+          >
+            <Text>
+              {t('create.additionalInformation.booking_info.general_link.info')}
+            </Text>
+            <ReservationLink
+              key={linkResetKey}
+              idPrefix="general"
+              url={bookingInfo.url}
+              urlLabel={
+                bookingInfo.urlLabel?.en
+                  ? getUrlLabelType(bookingInfo.urlLabel.en)
+                  : ''
+              }
+              urlLabelOptions={URL_LABELS}
+              onChangeBookingInfo={handleChangeGeneralLink}
+            />
+          </ReservationCard>
         )}
         {getOfferByIdQuery.data && !isMultiple && (
           <ReservationLink
