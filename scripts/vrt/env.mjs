@@ -5,8 +5,6 @@ import { APP_HOST, MOCK_ORIGIN } from './hosts.mjs';
 dotenv.config({ path: ['.env.local', '.env'] });
 
 const FEATURE_FLAGS = {
-  // BOA cleanup: drop this entry once no FeatureFlags.BOA gates are left in src/.
-  boa: true,
   shadcn_migration: false,
 };
 

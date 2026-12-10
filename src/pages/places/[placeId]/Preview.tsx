@@ -15,7 +15,6 @@ import {
 } from '@/hooks/api/offers';
 import { useDeletePlaceByIdMutation } from '@/hooks/api/places';
 import { useGetPermissionsQuery } from '@/hooks/api/user';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { usePublicationStatus } from '@/hooks/usePublicationStatus';
 import i18n, { SupportedLanguage } from '@/i18n/index';
 import { AlertDuplicatePlace } from '@/pages/AlertDuplicatePlace';
@@ -83,17 +82,12 @@ const Preview = () => {
 
   const isEdited = router.query.edited === 'true';
 
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
-
-  const getCalendarSummaryQuery = useGetCalendarSummaryQuery(
-    {
-      id: placeId as string,
-      scope: OfferTypes.PLACES,
-      locale: i18n.language,
-      format: CalsumFormats.XL,
-    },
-    { enabled: isBoaEnabled },
-  );
+  const getCalendarSummaryQuery = useGetCalendarSummaryQuery({
+    id: placeId as string,
+    scope: OfferTypes.PLACES,
+    locale: i18n.language,
+    format: CalsumFormats.XL,
+  });
 
   const calendarSummary = getCalendarSummaryQuery.data;
 
@@ -278,7 +272,7 @@ const Preview = () => {
       field: t('preview.labels.location'),
       value: <LocationPreview offer={offer} />,
     },
-    ...(isBoaEnabled && calendarSummary
+    ...(calendarSummary
       ? [
           {
             field: t('preview.labels.calendar'),

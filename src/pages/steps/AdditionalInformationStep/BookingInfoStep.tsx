@@ -15,7 +15,6 @@ import {
   useAddOfferBookingInfoMutation,
   useGetOfferByIdQuery,
 } from '@/hooks/api/offers';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import type { BookingAvailability, Offer, SubEvent } from '@/types/Offer';
 import type { Values } from '@/types/Values';
 import { Alert } from '@/ui/Alert';
@@ -119,7 +118,6 @@ const ReservationPeriod = ({
   ...props
 }: ReservationPeriodProps) => {
   const { t } = useTranslation();
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
 
   const [startDate, setStartDate] = useState(new Date());
   const { apiHolidays, onShowHolidaysChange } = useHolidaysWithToggle();
@@ -234,7 +232,7 @@ const ReservationPeriod = ({
         opacity={isDatePickerVisible ? 1 : 0.5}
       >
         <DatePeriodPicker
-          showHolidaysToggle={isBoaEnabled}
+          showHolidaysToggle
           id="reservation-date-picker"
           dateStart={startDate}
           dateEnd={endDate}
@@ -442,7 +440,6 @@ const BookingInfoStep = ({
   ...props
 }: Props) => {
   const { t } = useTranslation();
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
   const [selectedUrlLabel, setSelectedUrlLabel] = useState('');
   const [offerUrl, setOfferUrl] = useState('');
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
@@ -826,7 +823,7 @@ const BookingInfoStep = ({
           />
         )}
       </Stack>
-      {isBoaEnabled && canEditBookingAvailability && getOfferByIdQuery.data && (
+      {canEditBookingAvailability && getOfferByIdQuery.data && (
         <BookingAvailabilitySection
           calendarType={calendarType}
           subEvents={subEvents}
