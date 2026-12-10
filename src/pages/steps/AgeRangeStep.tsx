@@ -23,7 +23,6 @@ import {
   useChangeOfferBirthdateRangeMutation,
   useChangeOfferTypicalAgeRangeMutation,
 } from '@/hooks/api/offers';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { useToast } from '@/hooks/useToast';
 import { Event } from '@/types/Event';
 import { BirthdateRange } from '@/types/Offer';
@@ -43,7 +42,6 @@ import { Text } from '@/ui/Text';
 import { Breakpoints, colors, getValueFromTheme } from '@/ui/theme';
 import { ToggleGroup } from '@/ui/ToggleGroup';
 
-import { AgeRangeStepLegacy } from './AgeRangeStepLegacy';
 import { FormDataUnion, StepProps } from './Steps';
 
 const AgeInputModes = {
@@ -204,11 +202,12 @@ const shouldShowChildrenOnlySection = ({
   (childrenOnly === true ||
     fitsChildrenOnly({ typicalAgeRange, birthdateRange }));
 
-const isChildrenOnlyValueMissing = (
-  { scope, audience, nameAndAgeRange, childrenOnly }: Partial<FormDataUnion>,
-  isBoaEnabled?: boolean,
-) =>
-  !!isBoaEnabled &&
+const isChildrenOnlyValueMissing = ({
+  scope,
+  audience,
+  nameAndAgeRange,
+  childrenOnly,
+}: Partial<FormDataUnion>) =>
   typeof childrenOnly !== 'boolean' &&
   shouldShowChildrenOnlySection({
     scope,
@@ -519,17 +518,7 @@ const ConfirmModal = ({
   );
 };
 
-const AgeRangeStep = (props: AgeRangeStepProps) => {
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
-
-  if (!isBoaEnabled) {
-    return <AgeRangeStepLegacy {...props} />;
-  }
-
-  return <AgeRangeStepBoa {...props} />;
-};
-
-const AgeRangeStepBoa = ({
+const AgeRangeStep = ({
   control,
   formState,
   onChange,

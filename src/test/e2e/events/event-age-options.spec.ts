@@ -4,13 +4,10 @@ import { expect, test as base } from '@playwright/test';
 import nl from '../../../i18n/nl.json';
 import { createBasicEvent } from '../helpers/create-basic-event';
 import { suppressHydrationErrors } from '../helpers/suppress-hydration-errors';
-import { isBoaEnabled } from '../setup/feature-flags';
 
 const age = nl.create.name_and_age.age;
 
 const revealAgeOptions = async (page: Page) => {
-  if (!isBoaEnabled) return;
-
   await expect(page.getByText(age.title_boa)).toBeVisible();
 
   const changeAge = page.getByRole('button', { name: age.change_age });
@@ -78,9 +75,6 @@ test.describe('Event Preview - Age Display Options', () => {
     // Case 3: Custom age range (6-12)
     await page.goto(eventEditUrl);
     await revealAgeOptions(page);
-    if (!isBoaEnabled) {
-      await page.getByRole('button', { name: /Andere/ }).click();
-    }
     await page.getByPlaceholder('Van').fill('6');
     await page.getByPlaceholder('Van').blur();
     await page.getByPlaceholder('Tot').fill('12');
@@ -93,9 +87,6 @@ test.describe('Event Preview - Age Display Options', () => {
     // Case 4: Custom age from (25+)
     await page.goto(eventEditUrl);
     await revealAgeOptions(page);
-    if (!isBoaEnabled) {
-      await page.getByRole('button', { name: /Andere/ }).click();
-    }
     await page.getByPlaceholder('Tot').clear();
     await page.getByPlaceholder('Tot').blur();
     await page.waitForLoadState('networkidle');

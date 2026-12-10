@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import { OfferTypes, Scope } from '@/constants/OfferType';
 import { useHolidaysWithToggle } from '@/hooks/api/holidays';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { OpeningHours } from '@/types/Offer';
 import { Alert, AlertVariants } from '@/ui/Alert';
 import { Box } from '@/ui/Box';
@@ -24,7 +23,6 @@ import {
   useIsPermanent,
 } from '../machines/calendarMachine';
 import { CalendarOpeninghoursModal } from './CalendarOpeninghoursModal';
-import { CalendarOpeninghoursModalLegacy } from './CalendarOpeninghoursModalLegacy';
 import type { ClosingPeriodData } from './ClosingPeriod';
 import type { DeviatingPeriodData } from './DeviatingPeriod';
 import { OpeningHoursContent } from './OpeningHoursContent';
@@ -64,7 +62,6 @@ export const FixedDays = ({
   initialClosingPeriods,
 }: FixedDaysProps) => {
   const { t } = useTranslation();
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
 
   const [
     isCalendarOpeninghoursModalVisible,
@@ -143,7 +140,7 @@ export const FixedDays = ({
                     dateEnd={new Date(endDate)}
                     onDateStartChange={onChangeStartDate}
                     onDateEndChange={onChangeEndDate}
-                    showHolidaysToggle={isBoaEnabled}
+                    showHolidaysToggle
                     apiHolidays={apiHolidays}
                     onShowHolidaysChange={onShowHolidaysChange}
                     labelVariant={LabelVariants.NORMAL}
@@ -193,14 +190,7 @@ export const FixedDays = ({
           },
         ]}
       />
-      {!isBoaEnabled && (
-        <CalendarOpeninghoursModalLegacy
-          visible={isCalendarOpeninghoursModalVisible}
-          onClose={() => setIsCalendarOpeninghoursModalVisible(false)}
-          onChangeCalendarState={onChangeCalendarState}
-        />
-      )}
-      {isBoaEnabled && isCalendarOpeninghoursModalVisible && (
+      {isCalendarOpeninghoursModalVisible && (
         <CalendarOpeninghoursModal
           visible={isCalendarOpeninghoursModalVisible}
           onClose={() => setIsCalendarOpeninghoursModalVisible(false)}
@@ -212,27 +202,25 @@ export const FixedDays = ({
           initialClosingPeriods={initialClosingPeriods}
         />
       )}
-      {isBoaEnabled && (
-        <Modal
-          visible={isDeleteConfirmModalVisible}
-          variant={ModalVariants.QUESTION}
-          size={ModalSizes.MD}
-          title={t('create.calendar.fixed_days.overview.delete_modal.title')}
-          confirmTitle={t(
-            'create.calendar.fixed_days.overview.delete_modal.confirm',
-          )}
-          confirmButtonVariant={ButtonVariants.DANGER}
-          cancelTitle={t('create.calendar.opening_hours_modal.button_cancel')}
-          onClose={() => setIsDeleteConfirmModalVisible(false)}
-          onConfirm={handleDeleteAll}
-        >
-          <Box padding={4}>
-            <Text>
-              {t('create.calendar.fixed_days.overview.delete_modal.body')}
-            </Text>
-          </Box>
-        </Modal>
-      )}
+      <Modal
+        visible={isDeleteConfirmModalVisible}
+        variant={ModalVariants.QUESTION}
+        size={ModalSizes.MD}
+        title={t('create.calendar.fixed_days.overview.delete_modal.title')}
+        confirmTitle={t(
+          'create.calendar.fixed_days.overview.delete_modal.confirm',
+        )}
+        confirmButtonVariant={ButtonVariants.DANGER}
+        cancelTitle={t('create.calendar.opening_hours_modal.button_cancel')}
+        onClose={() => setIsDeleteConfirmModalVisible(false)}
+        onConfirm={handleDeleteAll}
+      >
+        <Box padding={4}>
+          <Text>
+            {t('create.calendar.fixed_days.overview.delete_modal.body')}
+          </Text>
+        </Box>
+      </Modal>
     </Stack>
   );
 };

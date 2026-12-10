@@ -338,6 +338,12 @@ const vrtMockWithoutFaqEvent = editRouteVariant({
   faqs: [],
 });
 
+const vrtMockDeletedEvent = editRouteVariant({
+  id: 'vrt-mock-event-12',
+  nameNl: 'VRT mock evenement — verwijderd',
+  workflowStatus: 'DELETED',
+});
+
 const eventsServedById = [
   ...eventListMembers,
   vrtMockUitpasEvent,
@@ -345,6 +351,7 @@ const eventsServedById = [
   vrtMockChildrenOnlyEvent,
   vrtMockWithoutOrganizerEvent,
   vrtMockWithoutFaqEvent,
+  vrtMockDeletedEvent,
 ];
 
 const calendarSummaryById = {

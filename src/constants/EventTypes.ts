@@ -64,19 +64,10 @@ const cultuurkuurTypes: string[] = [
   EventTypes.Festival,
 ];
 
-// Types only available when the BOA feature flag is enabled.
 const BoaEventTypes = {
   Kinderopvang: 'K7mPx3nQrT9bWfH2zL5cYv',
   'Activiteit met de jeugdbeweging': '8aRjN4dGsXuE6tBkM1pVwQ',
   Speelpleinwerking: 'hZ5fCyL9nKqW3xDvTrJ2gP',
 } as const;
 
-const boaTypes: string[] = Object.values(BoaEventTypes);
-
-export {
-  BoaEventTypes,
-  boaTypes,
-  cultuurkuurTypes,
-  EventTypes,
-  eventTypesWithNoThemes,
-};
+export { BoaEventTypes, cultuurkuurTypes, EventTypes, eventTypesWithNoThemes };

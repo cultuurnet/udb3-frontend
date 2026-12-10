@@ -19,7 +19,6 @@ import {
   useGetOfferHistoryQuery,
 } from '@/hooks/api/offers';
 import { useGetPermissionsQuery } from '@/hooks/api/user';
-import { FeatureFlags, useFeatureFlag } from '@/hooks/useFeatureFlag';
 import { usePublicationStatus } from '@/hooks/usePublicationStatus';
 import i18n, { SupportedLanguage } from '@/i18n/index';
 import { Footer } from '@/pages/Footer';
@@ -27,7 +26,6 @@ import { LabelsForm } from '@/pages/LabelsForm';
 import { OfferPreviewSidebar } from '@/pages/OfferPreviewSidebar';
 import { AccessibilityPreview } from '@/pages/preview/AccessibilityPreview';
 import { AgePreview } from '@/pages/preview/AgePreview';
-import { BookingInfoPreview } from '@/pages/preview/BookingInfoPreview';
 import { ContactInfoPreview } from '@/pages/preview/ContactInfoPreview';
 import { DescriptionPreview } from '@/pages/preview/DescriptionPreview';
 import { EmptyValue } from '@/pages/preview/EmptyValue';
@@ -88,13 +86,11 @@ const Preview = () => {
   const isEdited = router.query.edited === 'true';
   const isCultuurkuurEvent = isEvent(offer) && isCultuurkuur(offer);
 
-  const [isBoaEnabled] = useFeatureFlag(FeatureFlags.BOA);
-
   const getCalendarSummaryQuery = useGetCalendarSummaryQuery({
     id: eventId as string,
     scope: OfferTypes.EVENTS,
     locale: i18n.language,
-    format: isBoaEnabled ? CalsumFormats.XL : CalsumFormats.LG,
+    format: CalsumFormats.XL,
   });
 
   const calendarSummary = getCalendarSummaryQuery.data;
@@ -355,9 +351,7 @@ const Preview = () => {
       ),
     },
     {
-      field: isBoaEnabled
-        ? t('preview.labels.description_and_faq')
-        : t('preview.labels.description'),
+      field: t('preview.labels.description_and_faq'),
       value: (
         <Stack spacing={4}>
           {description ? (
@@ -365,9 +359,7 @@ const Preview = () => {
           ) : (
             <EmptyValue>{t('preview.empty_value.description')}</EmptyValue>
           )}
-          {isBoaEnabled && (
-            <FaqPreview faqs={offer.faqs} mainLanguage={mainLanguage} />
-          )}
+          <FaqPreview faqs={offer.faqs} mainLanguage={mainLanguage} />
         </Stack>
       ),
     },
@@ -423,7 +415,7 @@ const Preview = () => {
     { field: t('preview.labels.booking'), value: <BookingPreview /> },
     {
       field: t('preview.labels.booking_info'),
-      value: isBoaEnabled ? (
+      value: (
         <ReservationPreview
           bookingInfo={offer.bookingInfo}
           subEvents={offer.subEvent ?? []}
@@ -432,11 +424,6 @@ const Preview = () => {
             offer.calendarType === CalendarType.SINGLE ||
             offer.calendarType === CalendarType.MULTIPLE
           }
-        />
-      ) : (
-        <BookingInfoPreview
-          bookingInfo={offer.bookingInfo}
-          mainLanguage={offer.mainLanguage}
         />
       ),
     },

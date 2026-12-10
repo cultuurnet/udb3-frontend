@@ -98,17 +98,6 @@ const test = base.extend<TestFixtures>({
   },
 });
 
-test.beforeEach(async ({ context }) => {
-  await context.addCookies([
-    {
-      name: 'ff_boa',
-      value: 'true',
-      domain: 'localhost',
-      path: '/',
-    },
-  ]);
-});
-
 test.describe('Birthdate range', () => {
   test('toggles between age input and birth-date input', async ({
     page,

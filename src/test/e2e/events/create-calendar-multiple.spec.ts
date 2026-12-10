@@ -2,12 +2,9 @@ import { faker } from '@faker-js/faker';
 import { expect, test } from '@playwright/test';
 
 import nl from '../../../i18n/nl.json';
-import { isBoaEnabled } from '../setup/feature-flags';
 
 const previewLabels = nl.preview.labels;
-const descriptionLabel = isBoaEnabled
-  ? previewLabels.description_and_faq
-  : previewLabels.description;
+const descriptionLabel = previewLabels.description_and_faq;
 
 const dummyEvent = {
   name: 'E2E test event with calendarType multiple',

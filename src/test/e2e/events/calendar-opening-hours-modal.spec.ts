@@ -10,10 +10,6 @@ const today = new Date();
 const calendar = nl.create.calendar;
 const dp = nl.date_period_picker;
 
-const cookies = [
-  { name: 'ff_boa', value: 'true', domain: 'localhost', path: '/' },
-];
-
 const createPermanentEvent = async (page: Page, baseURL: string) => {
   await page.goto(`${baseURL}/create`);
   await page
@@ -45,7 +41,6 @@ test.describe.serial('Calendar opening hours modal', () => {
 
   test.beforeAll(async ({ browser, baseURL }) => {
     const context = await browser.newContext();
-    await context.addCookies(cookies);
     const page = await context.newPage();
     await createPermanentEvent(page, baseURL);
     await page.getByRole('button', { name: nl.create.actions.save }).click();
@@ -54,8 +49,7 @@ test.describe.serial('Calendar opening hours modal', () => {
     await context.close();
   });
 
-  test.beforeEach(async ({ context, page }) => {
-    await context.addCookies(cookies);
+  test.beforeEach(async ({ page }) => {
     await page.goto(editUrl);
     await page.waitForLoadState('networkidle');
   });
