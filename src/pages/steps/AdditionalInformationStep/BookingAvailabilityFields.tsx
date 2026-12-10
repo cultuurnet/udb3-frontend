@@ -151,6 +151,7 @@ const WaitingListUrlField = ({
       )}
       Component={renderField(
         <Input
+          className="tw:max-w-none"
           id={id}
           type="url"
           disabled={!!disabledReason}

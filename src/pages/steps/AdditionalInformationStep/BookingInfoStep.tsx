@@ -381,6 +381,7 @@ const ReservationLink = ({
         label={t('create.additionalInformation.booking_info.reservation_link')}
         Component={
           <Input
+            className="tw:max-w-none"
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -515,25 +516,21 @@ const BookingAvailabilitySection = ({
               onChangeBookingInfo(allSubEventIndexes, url)
             }
           />
-          <Inline spacing={4}>
-            <WaitingListUrlField
-              key={firstSubEvent?.bookingInfo?.url ?? ''}
-              className="tw:flex-1"
-              id="all-dates-waiting-list-url"
-              waitingListUrl={
-                firstSubEvent?.bookingAvailability?.waitingListUrl ?? ''
-              }
-              disabledReason={getDisabledReason(firstSubEvent)}
-              onChangeWaitingListUrl={(waitingListUrl, onError) =>
-                onChangeWaitingListUrl(
-                  allSubEventIndexes,
-                  waitingListUrl,
-                  onError,
-                )
-              }
-            />
-            <Box className="tw:flex-1" />
-          </Inline>
+          <WaitingListUrlField
+            key={firstSubEvent?.bookingInfo?.url ?? ''}
+            id="all-dates-waiting-list-url"
+            waitingListUrl={
+              firstSubEvent?.bookingAvailability?.waitingListUrl ?? ''
+            }
+            disabledReason={getDisabledReason(firstSubEvent)}
+            onChangeWaitingListUrl={(waitingListUrl, onError) =>
+              onChangeWaitingListUrl(
+                allSubEventIndexes,
+                waitingListUrl,
+                onError,
+              )
+            }
+          />
         </ReservationCard>
       </Box>
       <Stack>
