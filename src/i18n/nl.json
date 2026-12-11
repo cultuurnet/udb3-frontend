@@ -457,13 +457,43 @@
         "email": "E-mailadres",
         "phone": "Telefoonnummer",
         "phone_error": "Geen geldig telefoonnummer",
-        "url": "Website of reservatiepagina",
+        "url": "Online reserveren & beschikbaarheid",
         "url_error": "Geen geldige url",
         "link": "Link",
+        "reservation_link": "Link naar reservatiepagina",
         "waiting_list_url": "Link naar wachtlijst",
+        "link_mode": {
+          "same": "Ik gebruik dezelfde link voor alle data",
+          "separate": "Ik gebruik aparte links per datum"
+        },
+        "managed_by_ticketmatic": "De beschikbaarheid en wachtlijst worden beheerd door Ticketmatic.",
+        "general_link": {
+          "title": "Algemene reservatielink",
+          "info": "Deze link geldt voor de hele activiteit. Gebruik bij voorkeur de reservatielink hieronder; deze algemene link kan je niet opnieuw toevoegen nadat je hem verwijdert."
+        },
+        "general_link_remove_confirm": {
+          "title": "Algemene reservatielink verwijderen?",
+          "body": "De algemene reservatielink wordt verwijderd en kan je daarna niet meer toevoegen. Je kan dan wel een reservatielink invullen per moment.",
+          "confirm": "Verwijderen",
+          "cancel": "Annuleren"
+        },
+        "same_links_confirm": {
+          "title": "Dezelfde links voor alle momenten gebruiken?",
+          "body": "Je hebt voor verschillende momenten een aparte link naar reservatiepagina en wachtlijst ingevuld. Door ‘bevestigen’ te klikken, worden die verwijderd.",
+          "choose": "Kies hieronder welke links je wil gebruiken voor alle momenten.",
+          "source": "Gebruik de links van",
+          "confirm": "Bevestigen",
+          "cancel": "Annuleren"
+        },
+        "ticketmatic_confirm": {
+          "title": "Ticketmatic-link opslaan?",
+          "body": "De status en de link naar de wachtlijst van deze datum worden gewist. Ticketmatic beheert ze vanaf nu.",
+          "confirm": "Opslaan",
+          "cancel": "Annuleren"
+        },
         "status": "Status",
         "section_title": "Vertel hoe mensen een plaats kunnen reserveren",
-        "contact_details": "Contactgegevens",
+        "contact_details": "Reserveren via e-mail of telefoon",
         "url_label_dropdown_label": "Tekst op reservatieknop",
         "url_type_labels": {
           "buy": "Koop tickets",
@@ -472,9 +502,9 @@
           "subscribe": "Schrijf je in"
         },
         "reservation_period": {
-          "title": "Wanneer kunnen mensen zich inschrijven?",
-          "toggle": "Reservatieperiode",
-          "startHour": "Startuur",
+          "title": "Wanneer kunnen mensen reserveren?",
+          "toggle": "Er is een vaste reservatieperiode",
+          "startHour": "Beginuur",
           "endHour": "Einduur",
           "error": {
             "enddate_before_startdate": "De gekozen einddatum moet na de startdatum vallen.",
