@@ -1,3 +1,4 @@
+import { addressesApiFixtures } from './fixtures/addresses.mjs';
 import { cultuurkuurApiFixtures } from './fixtures/cultuurkuur.mjs';
 import { eventsApiFixtures } from './fixtures/events.mjs';
 import {
@@ -40,6 +41,7 @@ export const MOCK_UPSTREAMS = [
       ...uitpasApiFixtures,
       ...cultuurkuurApiFixtures,
       ...holidaysApiFixtures,
+      ...addressesApiFixtures,
     ],
   },
   {
