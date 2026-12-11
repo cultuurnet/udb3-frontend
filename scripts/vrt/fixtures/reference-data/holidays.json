@@ -1,0 +1,875 @@
+[
+  {
+    "startDate": "2024-12-23",
+    "endDate": "2025-01-05",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Kerstvakantie",
+      "fr": "Vacances d'hiver (Noël)",
+      "de": "Winterferien",
+      "en": "Winter Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2024-12-23",
+    "endDate": "2025-01-04",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Weihnachtsferien",
+      "fr": "Vacances d'hiver (Noël)",
+      "nl": "Kerstvakantie",
+      "en": "Winter Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2024-12-23",
+    "endDate": "2025-01-05",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances d'hiver (Noël)",
+      "nl": "Kerstvakantie",
+      "de": "Winterferien",
+      "en": "Winter Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2025-01-01",
+    "endDate": "2025-01-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Jour de l'an",
+      "nl": "Nieuwjaarsdag",
+      "de": "Neujahrstag",
+      "en": "New Year's Day"
+    }
+  },
+  {
+    "startDate": "2025-02-24",
+    "endDate": "2025-03-09",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Congé de détente (Carnaval)",
+      "nl": "Krokusvakantie",
+      "de": "Karnevalsferien",
+      "en": "Carnival Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2025-03-03",
+    "endDate": "2025-03-09",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Krokusvakantie",
+      "fr": "Congé de détente (Carnaval)",
+      "de": "Karnevalsferien",
+      "en": "Carnival Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2025-03-03",
+    "endDate": "2025-03-08",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Karnevalsferien",
+      "fr": "Congé de détente (Carnaval)",
+      "nl": "Krokusvakantie",
+      "en": "Carnival Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2025-04-07",
+    "endDate": "2025-04-21",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Paasvakantie",
+      "fr": "Vacances de printemps (Pâques)",
+      "de": "Frühjahrsferien",
+      "en": "Spring Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2025-04-20",
+    "endDate": "2025-04-20",
+    "type": "holidays",
+    "name": { "fr": "Pâques", "nl": "Pasen", "de": "Ostern", "en": "Easter" }
+  },
+  {
+    "startDate": "2025-04-21",
+    "endDate": "2025-04-21",
+    "type": "holidays",
+    "name": {
+      "fr": "Lundi de Pâques",
+      "nl": "Paasmaandag",
+      "de": "Ostermontag",
+      "en": "Easter Monday"
+    }
+  },
+  {
+    "startDate": "2025-04-21",
+    "endDate": "2025-05-03",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Osterferien",
+      "fr": "Vacances de printemps (Pâques)",
+      "nl": "Paasvakantie",
+      "en": "Spring Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2025-04-28",
+    "endDate": "2025-05-11",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances de printemps (Pâques)",
+      "nl": "Paasvakantie",
+      "de": "Frühjahrsferien",
+      "en": "Spring Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2025-05-01",
+    "endDate": "2025-05-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Fête du Travail",
+      "nl": "Dag van de Arbeid",
+      "de": "Tag der Arbeit",
+      "en": "Labour Day"
+    }
+  },
+  {
+    "startDate": "2025-05-29",
+    "endDate": "2025-05-29",
+    "type": "holidays",
+    "name": {
+      "fr": "Ascension",
+      "nl": "O.L.H. Hemelvaart",
+      "de": "Christi Himmelfahrt",
+      "en": "Ascension Day"
+    }
+  },
+  {
+    "startDate": "2025-06-08",
+    "endDate": "2025-06-08",
+    "type": "holidays",
+    "name": {
+      "fr": "Pentecôte",
+      "nl": "Pinksteren",
+      "de": "Pfingsten",
+      "en": "Pentecost"
+    }
+  },
+  {
+    "startDate": "2025-06-09",
+    "endDate": "2025-06-09",
+    "type": "holidays",
+    "name": {
+      "fr": "Lundi de Pentecôte",
+      "nl": "Pinkstermaandag",
+      "de": "Pfingstmontag",
+      "en": "Pentecost Monday"
+    }
+  },
+  {
+    "startDate": "2025-07-01",
+    "endDate": "2025-08-31",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Zomervakantie",
+      "fr": "Vacances d'été",
+      "de": "Sommerferien",
+      "en": "Summer Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2025-07-01",
+    "endDate": "2025-08-31",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Sommerferien",
+      "fr": "Vacances d'été",
+      "nl": "Zomervakantie",
+      "en": "Summer Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2025-07-05",
+    "endDate": "2025-08-24",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances d'été",
+      "nl": "Zomervakantie",
+      "de": "Sommerferien",
+      "en": "Summer Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2025-07-21",
+    "endDate": "2025-07-21",
+    "type": "holidays",
+    "name": {
+      "fr": "Fête nationale",
+      "nl": "Nationale feestdag",
+      "de": "Nationalfeiertag",
+      "en": "National Day"
+    }
+  },
+  {
+    "startDate": "2025-08-15",
+    "endDate": "2025-08-15",
+    "type": "holidays",
+    "name": {
+      "fr": "Assomption",
+      "nl": "O.L.V. Hemelvaart",
+      "de": "Mariä Himmelfahrt",
+      "en": "Assumption Day"
+    }
+  },
+  {
+    "startDate": "2025-09-27",
+    "endDate": "2025-09-27",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Fête de la Communauté française",
+      "de": "Tag der Französischsprachigen Gemeinschaft",
+      "nl": "Dag van de Franstalige Gemeenschap",
+      "en": "Day of the French-speaking Community"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2025-10-20",
+    "endDate": "2025-11-02",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Congé d'automne (Toussaint)",
+      "nl": "Herfstvakantie",
+      "de": "Allerheiligenferien",
+      "en": "All Saints Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2025-10-27",
+    "endDate": "2025-11-01",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Allerheiligenferien",
+      "fr": "Congé d'automne (Toussaint)",
+      "nl": "Herfstvakantie",
+      "en": "All Saints Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2025-10-27",
+    "endDate": "2025-11-02",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Herfstvakantie",
+      "fr": "Congé d'automne (Toussaint)",
+      "de": "Allerheiligenferien",
+      "en": "All Saints Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2025-11-01",
+    "endDate": "2025-11-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Toussaint",
+      "nl": "Allerheiligen",
+      "de": "Allerheiligen",
+      "en": "All Saints Day"
+    }
+  },
+  {
+    "startDate": "2025-11-11",
+    "endDate": "2025-11-11",
+    "type": "holidays",
+    "name": {
+      "fr": "Armistice de 1918",
+      "nl": "Wapenstilstand van 1918",
+      "de": "Waffenstillstand",
+      "en": "Armistice Day"
+    }
+  },
+  {
+    "startDate": "2025-11-15",
+    "endDate": "2025-11-15",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Tag der Deutschsprachigen Gemeinschaft",
+      "fr": "Jour de la Communauté Germanophone",
+      "nl": "Dag van de Duitstalige Gemeenschap",
+      "en": "Day of the German-speaking Community"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2025-12-22",
+    "endDate": "2026-01-03",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Weihnachtsferien",
+      "fr": "Vacances d'hiver (Noël)",
+      "nl": "Kerstvakantie",
+      "en": "Winter Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2025-12-22",
+    "endDate": "2026-01-04",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Kerstvakantie",
+      "fr": "Vacances d'hiver (Noël)",
+      "de": "Winterferien",
+      "en": "Winter Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2025-12-22",
+    "endDate": "2026-01-04",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances d'hiver (Noël)",
+      "nl": "Kerstvakantie",
+      "de": "Winterferien",
+      "en": "Winter Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2025-12-25",
+    "endDate": "2025-12-25",
+    "type": "holidays",
+    "name": {
+      "fr": "Noël",
+      "nl": "Kerstmis",
+      "de": "Weihnachten",
+      "en": "Christmas Day"
+    }
+  },
+  {
+    "startDate": "2026-01-01",
+    "endDate": "2026-01-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Jour de l'an",
+      "nl": "Nieuwjaarsdag",
+      "de": "Neujahrstag",
+      "en": "New Year's Day"
+    }
+  },
+  {
+    "startDate": "2026-02-16",
+    "endDate": "2026-02-22",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Krokusvakantie",
+      "fr": "Congé de détente (Carnaval)",
+      "de": "Karnevalsferien",
+      "en": "Carnival Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2026-02-16",
+    "endDate": "2026-02-21",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Karnevalsferien",
+      "fr": "Congé de détente (Carnaval)",
+      "nl": "Krokusvakantie",
+      "en": "Carnival Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2026-02-16",
+    "endDate": "2026-03-01",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Congé de détente (Carnaval)",
+      "nl": "Krokusvakantie",
+      "de": "Karnevalsferien",
+      "en": "Carnival Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2026-04-05",
+    "endDate": "2026-04-05",
+    "type": "holidays",
+    "name": { "fr": "Pâques", "nl": "Pasen", "de": "Ostern", "en": "Easter" }
+  },
+  {
+    "startDate": "2026-04-06",
+    "endDate": "2026-04-06",
+    "type": "holidays",
+    "name": {
+      "fr": "Lundi de Pâques",
+      "nl": "Paasmaandag",
+      "de": "Ostermontag",
+      "en": "Easter Monday"
+    }
+  },
+  {
+    "startDate": "2026-04-06",
+    "endDate": "2026-04-19",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Paasvakantie",
+      "fr": "Vacances de printemps (Pâques)",
+      "de": "Frühjahrsferien",
+      "en": "Spring Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2026-04-06",
+    "endDate": "2026-04-18",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Osterferien",
+      "fr": "Vacances de printemps (Pâques)",
+      "nl": "Paasvakantie",
+      "en": "Spring Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2026-04-27",
+    "endDate": "2026-05-10",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances de printemps (Pâques)",
+      "nl": "Paasvakantie",
+      "de": "Frühjahrsferien",
+      "en": "Spring Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2026-05-01",
+    "endDate": "2026-05-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Fête du Travail",
+      "nl": "Dag van de Arbeid",
+      "de": "Tag der Arbeit",
+      "en": "Labour Day"
+    }
+  },
+  {
+    "startDate": "2026-05-14",
+    "endDate": "2026-05-14",
+    "type": "holidays",
+    "name": {
+      "fr": "Ascension",
+      "nl": "O.L.H. Hemelvaart",
+      "de": "Christi Himmelfahrt",
+      "en": "Ascension Day"
+    }
+  },
+  {
+    "startDate": "2026-05-24",
+    "endDate": "2026-05-24",
+    "type": "holidays",
+    "name": {
+      "fr": "Pentecôte",
+      "nl": "Pinksteren",
+      "de": "Pfingsten",
+      "en": "Pentecost"
+    }
+  },
+  {
+    "startDate": "2026-05-25",
+    "endDate": "2026-05-25",
+    "type": "holidays",
+    "name": {
+      "fr": "Lundi de Pentecôte",
+      "nl": "Pinkstermaandag",
+      "de": "Pfingstmontag",
+      "en": "Pentecost Monday"
+    }
+  },
+  {
+    "startDate": "2026-07-01",
+    "endDate": "2026-08-31",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Zomervakantie",
+      "fr": "Vacances d'été",
+      "de": "Sommerferien",
+      "en": "Summer Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2026-07-01",
+    "endDate": "2026-08-31",
+    "type": "schoolHolidays",
+    "name": {
+      "de": "Sommerferien",
+      "fr": "Vacances d'été",
+      "nl": "Zomervakantie",
+      "en": "Summer Holidays"
+    },
+    "region": "DE"
+  },
+  {
+    "startDate": "2026-07-04",
+    "endDate": "2026-08-23",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances d'été",
+      "nl": "Zomervakantie",
+      "de": "Sommerferien",
+      "en": "Summer Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2026-07-21",
+    "endDate": "2026-07-21",
+    "type": "holidays",
+    "name": {
+      "fr": "Fête nationale",
+      "nl": "Nationale feestdag",
+      "de": "Nationalfeiertag",
+      "en": "National Day"
+    }
+  },
+  {
+    "startDate": "2026-08-15",
+    "endDate": "2026-08-15",
+    "type": "holidays",
+    "name": {
+      "fr": "Assomption",
+      "nl": "O.L.V. Hemelvaart",
+      "de": "Mariä Himmelfahrt",
+      "en": "Assumption Day"
+    }
+  },
+  {
+    "startDate": "2026-10-19",
+    "endDate": "2026-11-01",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Congé d'automne (Toussaint)",
+      "nl": "Herfstvakantie",
+      "de": "Allerheiligenferien",
+      "en": "All Saints Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2026-11-01",
+    "endDate": "2026-11-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Toussaint",
+      "nl": "Allerheiligen",
+      "de": "Allerheiligen",
+      "en": "All Saints Day"
+    }
+  },
+  {
+    "startDate": "2026-11-02",
+    "endDate": "2026-11-08",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Herfstvakantie",
+      "fr": "Congé d'automne (Toussaint)",
+      "de": "Allerheiligenferien",
+      "en": "All Saints Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2026-11-11",
+    "endDate": "2026-11-11",
+    "type": "holidays",
+    "name": {
+      "fr": "Armistice de 1918",
+      "nl": "Wapenstilstand van 1918",
+      "de": "Waffenstillstand",
+      "en": "Armistice Day"
+    }
+  },
+  {
+    "startDate": "2026-12-21",
+    "endDate": "2027-01-03",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances d'hiver (Noël)",
+      "nl": "Kerstvakantie",
+      "de": "Winterferien",
+      "en": "Winter Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2026-12-21",
+    "endDate": "2027-01-03",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Kerstvakantie",
+      "fr": "Vacances d'hiver (Noël)",
+      "de": "Winterferien",
+      "en": "Winter Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2026-12-25",
+    "endDate": "2026-12-25",
+    "type": "holidays",
+    "name": {
+      "fr": "Noël",
+      "nl": "Kerstmis",
+      "de": "Weihnachten",
+      "en": "Christmas Day"
+    }
+  },
+  {
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Jour de l'an",
+      "nl": "Nieuwjaarsdag",
+      "de": "Neujahrstag",
+      "en": "New Year's Day"
+    }
+  },
+  {
+    "startDate": "2027-02-08",
+    "endDate": "2027-02-14",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Krokusvakantie",
+      "fr": "Congé de détente (Carnaval)",
+      "de": "Karnevalsferien",
+      "en": "Carnival Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2027-02-22",
+    "endDate": "2027-03-07",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Congé de détente (Carnaval)",
+      "nl": "Krokusvakantie",
+      "de": "Karnevalsferien",
+      "en": "Carnival Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2027-03-28",
+    "endDate": "2027-03-28",
+    "type": "holidays",
+    "name": { "fr": "Pâques", "nl": "Pasen", "de": "Ostern", "en": "Easter" }
+  },
+  {
+    "startDate": "2027-03-29",
+    "endDate": "2027-03-29",
+    "type": "holidays",
+    "name": {
+      "fr": "Lundi de Pâques",
+      "nl": "Paasmaandag",
+      "de": "Ostermontag",
+      "en": "Easter Monday"
+    }
+  },
+  {
+    "startDate": "2027-03-29",
+    "endDate": "2027-04-11",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Paasvakantie",
+      "fr": "Vacances de printemps (Pâques)",
+      "de": "Frühjahrsferien",
+      "en": "Spring Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2027-04-26",
+    "endDate": "2027-05-09",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Vacances de printemps (Pâques)",
+      "nl": "Paasvakantie",
+      "de": "Frühjahrsferien",
+      "en": "Spring Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2027-05-01",
+    "endDate": "2027-05-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Fête du Travail",
+      "nl": "Dag van de Arbeid",
+      "de": "Tag der Arbeit",
+      "en": "Labour Day"
+    }
+  },
+  {
+    "startDate": "2027-05-06",
+    "endDate": "2027-05-06",
+    "type": "holidays",
+    "name": {
+      "fr": "Ascension",
+      "nl": "O.L.H. Hemelvaart",
+      "de": "Christi Himmelfahrt",
+      "en": "Ascension Day"
+    }
+  },
+  {
+    "startDate": "2027-05-16",
+    "endDate": "2027-05-16",
+    "type": "holidays",
+    "name": {
+      "fr": "Pentecôte",
+      "nl": "Pinksteren",
+      "de": "Pfingsten",
+      "en": "Pentecost"
+    }
+  },
+  {
+    "startDate": "2027-05-17",
+    "endDate": "2027-05-17",
+    "type": "holidays",
+    "name": {
+      "fr": "Lundi de Pentecôte",
+      "nl": "Pinkstermaandag",
+      "de": "Pfingstmontag",
+      "en": "Pentecost Monday"
+    }
+  },
+  {
+    "startDate": "2027-07-01",
+    "endDate": "2027-08-31",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Zomervakantie",
+      "fr": "Vacances d'été",
+      "de": "Sommerferien",
+      "en": "Summer Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2027-07-03",
+    "endDate": "2027-07-03",
+    "type": "schoolHolidays",
+    "name": {
+      "fr": "Début des vacances d'été",
+      "nl": "Begin van de zomervakantie",
+      "de": "Beginn der Sommerferien",
+      "en": "Start of Summer Holidays"
+    },
+    "region": "FR"
+  },
+  {
+    "startDate": "2027-07-21",
+    "endDate": "2027-07-21",
+    "type": "holidays",
+    "name": {
+      "fr": "Fête nationale",
+      "nl": "Nationale feestdag",
+      "de": "Nationalfeiertag",
+      "en": "National Day"
+    }
+  },
+  {
+    "startDate": "2027-08-15",
+    "endDate": "2027-08-15",
+    "type": "holidays",
+    "name": {
+      "fr": "Assomption",
+      "nl": "O.L.V. Hemelvaart",
+      "de": "Mariä Himmelfahrt",
+      "en": "Assumption Day"
+    }
+  },
+  {
+    "startDate": "2027-11-01",
+    "endDate": "2027-11-01",
+    "type": "holidays",
+    "name": {
+      "fr": "Toussaint",
+      "nl": "Allerheiligen",
+      "de": "Allerheiligen",
+      "en": "All Saints Day"
+    }
+  },
+  {
+    "startDate": "2027-11-01",
+    "endDate": "2027-11-07",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Herfstvakantie",
+      "fr": "Congé d'automne (Toussaint)",
+      "de": "Allerheiligenferien",
+      "en": "All Saints Holidays"
+    },
+    "region": "NL"
+  },
+  {
+    "startDate": "2027-11-11",
+    "endDate": "2027-11-11",
+    "type": "holidays",
+    "name": {
+      "fr": "Armistice de 1918",
+      "nl": "Wapenstilstand van 1918",
+      "de": "Waffenstillstand",
+      "en": "Armistice Day"
+    }
+  },
+  {
+    "startDate": "2027-12-25",
+    "endDate": "2027-12-25",
+    "type": "holidays",
+    "name": {
+      "fr": "Noël",
+      "nl": "Kerstmis",
+      "de": "Weihnachten",
+      "en": "Christmas Day"
+    }
+  },
+  {
+    "startDate": "2027-12-27",
+    "endDate": "2028-01-09",
+    "type": "schoolHolidays",
+    "name": {
+      "nl": "Kerstvakantie",
+      "fr": "Vacances d'hiver (Noël)",
+      "de": "Winterferien",
+      "en": "Winter Holidays"
+    },
+    "region": "NL"
+  }
+]
