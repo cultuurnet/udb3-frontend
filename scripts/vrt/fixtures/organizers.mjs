@@ -1,3 +1,7 @@
+import {
+  CULTUURKUUR_ON_SITE_LABEL,
+  CULTUURKUUR_TAILORED_LABEL,
+} from '../../../src/constants/Cultuurkuur.ts';
 import { PermissionTypes } from '../../../src/constants/PermissionTypes.ts';
 import { formatPermission } from '../../../src/utils/formatPermission.ts';
 import { CULTUURKUUR_ORGANIZER_LABEL } from '../../../src/utils/hasCultuurkuurOrganizerLabel.ts';
@@ -121,6 +125,9 @@ const ownedOrganizers = [
   }),
 ];
 
+const WEST_FLANDERS_REGION_LABEL = 'cultuurkuur_werkingsregio_nis-30000';
+const WERVIK_REGION_LABEL = 'cultuurkuur_werkingsregio_nis-33029';
+
 // Carries the Cultuurkuur badge and the second address for the picker's cards.
 const suggestedOrganizer = organizerVariant({
   id: SUGGESTED_ORGANIZER_ID,
@@ -134,7 +141,16 @@ const suggestedOrganizer = organizerVariant({
       streetAddress: 'VRT mock straat 3',
     },
   },
-  hiddenLabels: [CULTUURKUUR_ORGANIZER_LABEL],
+  hiddenLabels: [
+    CULTUURKUUR_ORGANIZER_LABEL,
+    CULTUURKUUR_TAILORED_LABEL,
+    CULTUURKUUR_ON_SITE_LABEL,
+    WEST_FLANDERS_REGION_LABEL,
+    WERVIK_REGION_LABEL,
+  ],
+  educationalDescription: {
+    nl: '<p>VRT mock beschrijving voor scholen, lang genoeg om over meer dan één regel te lopen.</p>',
+  },
   description: undefined,
   contactPoint: NO_CONTACT,
   completeness: 65,
