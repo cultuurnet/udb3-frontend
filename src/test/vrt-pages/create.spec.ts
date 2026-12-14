@@ -16,6 +16,8 @@ const formStep = (stepNumber: number) => (page: Page) =>
 const typeButton = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 
+const selectType = (page: Page, name: string) => typeButton(page, name).click();
+
 const themesLabel = (page: Page) => page.getByText('Verfijn', { exact: true });
 
 screenshotPages([
@@ -40,7 +42,7 @@ screenshotPages([
     locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await typeButton(page, 'Concert').click();
+      await selectType(page, 'Concert');
       await themesLabel(page).waitFor();
     },
   },
@@ -50,7 +52,7 @@ screenshotPages([
     locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await typeButton(page, 'Party of fuif').click();
+      await selectType(page, 'Party of fuif');
       await page.getByRole('button', { name: 'Wijzig type' }).waitFor();
       await expect(themesLabel(page)).toHaveCount(0);
     },
@@ -61,7 +63,7 @@ screenshotPages([
     locator: formStep(LOCATION_STEP_NUMBER),
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await typeButton(page, 'Concert').click();
+      await selectType(page, 'Concert');
       await page.getByLabel('Gemeente', { exact: true }).fill('9000');
       await page.getByRole('option', { name: '9000 Gent' }).click();
       await page
@@ -81,7 +83,7 @@ screenshotPages([
     locator: formStep(LOCATION_STEP_NUMBER),
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await typeButton(page, 'Concert').click();
+      await selectType(page, 'Concert');
       await page.getByRole('button', { name: 'Online', exact: true }).click();
       await page.getByLabel('Deelnamelink').waitFor();
     },
