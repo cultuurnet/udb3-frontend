@@ -71,7 +71,7 @@ screenshotPages([
         .getByRole('option', { name: 'VRT mock locatie — zaal' })
         .waitFor();
       await page
-        .getByText('Kies een locatie die je recent gebruikte', { exact: true })
+        .getByText('VRT mock locatie — cultuurcentrum', { exact: true })
         .waitFor();
     },
   },
