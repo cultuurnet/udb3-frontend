@@ -397,9 +397,6 @@ test.describe.serial('Event Preview Booking Info - Single Date', () => {
     await page.getByRole('tab', { name: 'Reservatie' }).click();
     await page.locator('#offer-link').fill(dummyEvent.bookingUrl);
     await page.locator('#offer-link').blur();
-    await page
-      .locator('#offer-url-label')
-      .selectOption(dummyEvent.bookingUrlLabel);
 
     await page.getByRole('button', { name: 'Publiceren', exact: true }).click();
     await page.waitForURL(/\/events\/[a-f0-9-]+/);
@@ -424,11 +421,6 @@ test.describe.serial('Event Preview Booking Info - Single Date', () => {
 
   test('shows booking info card with link and availability status', async () => {
     await expect(bookingInfoCell.first()).toContainText(dummyEvent.bookingUrl);
-    await expect(
-      bookingInfoCell
-        .first()
-        .getByRole('link', { name: dummyEvent.bookingUrlLabelText }),
-    ).toBeVisible();
     await expect(bookingInfoCell.first()).toContainText(
       dummyEvent.bookingAvailabilityStatus,
     );

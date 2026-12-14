@@ -81,6 +81,10 @@ const LocationPreview = ({ offer }: Props) => {
     addressForLang?.addressLocality,
   ];
 
+  if (!locationId) {
+    return <Text>{locationParts.join(', ')}</Text>;
+  }
+
   return <Link href={`/places/${locationId}`}>{locationParts.join(', ')}</Link>;
 };
 

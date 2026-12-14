@@ -436,13 +436,43 @@
         "email": "Adresse mail",
         "phone": "Numéro de téléphone",
         "phone_error": "Pas de numéro de téléphone valide",
-        "url": "Site Internet ou page de réservation",
+        "url": "Réservation en ligne et disponibilité",
         "url_error": "Pas d'URL valide",
         "link": "Lien",
+        "reservation_link": "Lien vers la page de réservation",
         "waiting_list_url": "Lien vers la liste d'attente",
+        "link_mode": {
+          "same": "J'utilise le même lien pour toutes les dates",
+          "separate": "J'utilise des liens différents par date"
+        },
+        "managed_by_ticketmatic": "La disponibilité et la liste d'attente sont gérées par Ticketmatic.",
+        "general_link": {
+          "title": "Lien de réservation général",
+          "info": "Ce lien s'applique à l'ensemble de l'activité. Utilisez de préférence le lien de réservation ci-dessous ; vous ne pourrez plus ajouter ce lien général après l'avoir supprimé."
+        },
+        "general_link_remove_confirm": {
+          "title": "Supprimer le lien de réservation général ?",
+          "body": "Le lien de réservation général sera supprimé et vous ne pourrez plus l'ajouter ensuite. Vous pourrez toutefois indiquer un lien de réservation par moment.",
+          "confirm": "Supprimer",
+          "cancel": "Annuler"
+        },
+        "same_links_confirm": {
+          "title": "Utiliser les mêmes liens pour tous les moments ?",
+          "body": "Vous avez indiqué un lien distinct vers la page de réservation et la liste d'attente pour différents moments. En cliquant sur « Confirmer », ceux-ci seront supprimés.",
+          "choose": "Choisissez ci-dessous les liens à utiliser pour tous les moments.",
+          "source": "Utiliser les liens de",
+          "confirm": "Confirmer",
+          "cancel": "Annuler"
+        },
+        "ticketmatic_confirm": {
+          "title": "Enregistrer le lien Ticketmatic ?",
+          "body": "Le statut et le lien vers la liste d'attente de cette date seront effacés. Ticketmatic les gère désormais.",
+          "confirm": "Enregistrer",
+          "cancel": "Annuler"
+        },
         "status": "Statut",
         "section_title": "Indiquez comment les gens peuvent réserver une place",
-        "contact_details": "Coordonnées",
+        "contact_details": "Réserver par e-mail ou par téléphone",
         "url_label_dropdown_label": "Texte sur le bouton de réservation",
         "url_type_labels": {
           "subscribe": "Inscrivez-vous",
@@ -451,8 +481,8 @@
           "reserve": "Réservez des places"
         },
         "reservation_period": {
-          "title": "Quand les gens peuvent-ils s'inscrire ?",
-          "toggle": "Période de réservation",
+          "title": "Quand les gens peuvent-ils réserver ?",
+          "toggle": "Il y a une période de réservation fixe",
           "startHour": "Heure de début",
           "endHour": "Heure de fin",
           "error": {

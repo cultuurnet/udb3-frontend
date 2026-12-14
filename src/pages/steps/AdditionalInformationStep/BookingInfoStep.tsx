@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { omit } from 'lodash';
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,11 @@ import * as yup from 'yup';
 import { BookingAvailabilityType } from '@/constants/BookingAvailabilityType';
 import { CalendarType } from '@/constants/CalendarType';
 import { UrlLabelType } from '@/constants/UrlLabelType';
-import { useChangeSubEventReservationMutation } from '@/hooks/api/events';
+import type { SubEventReservationChange } from '@/hooks/api/events';
+import {
+  useChangeCalendarMutation,
+  useChangeSubEventReservationMutation,
+} from '@/hooks/api/events';
 import { useHolidaysWithToggle } from '@/hooks/api/holidays';
 import {
   useAddOfferBookingInfoMutation,
@@ -19,11 +24,15 @@ import type { BookingAvailability, Offer, SubEvent } from '@/types/Offer';
 import type { Values } from '@/types/Values';
 import { Alert } from '@/ui/Alert';
 import type { BoxProps } from '@/ui/Box';
+import { Box } from '@/ui/Box';
 import { DatePeriodPicker } from '@/ui/DatePeriodPicker';
 import { FormElement } from '@/ui/FormElement';
 import { getInlineProps, Inline } from '@/ui/Inline';
 import { Input } from '@/ui/Input';
+import { Modal, ModalSizes, ModalVariants } from '@/ui/Modal';
+import { RadioButtonGroup, RadioButtonVariants } from '@/ui/RadioButtonGroup';
 import { Select } from '@/ui/Select';
+import { cn } from '@/ui/shadcn/utils';
 import { getStackProps, Stack, StackProps } from '@/ui/Stack';
 import { SwitchVariants } from '@/ui/Switch';
 import { SwitchWithLabel } from '@/ui/SwitchWithLabel';
@@ -31,11 +40,18 @@ import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
 import { TimeSpanPicker } from '@/ui/TimeSpanPicker';
 import { formatDateToISO } from '@/utils/formatDateToISO';
+import { formatPeriod } from '@/utils/formatPeriod';
+import { isTicketmaticUrl } from '@/utils/isTicketmaticUrl';
 import { isValidEmail, isValidPhone, isValidUrl } from '@/utils/isValidInfo';
 import { prefixUrlWithHttps } from '@/utils/url';
 
 import { TabContentProps, ValidationStatus } from './AdditionalInformationStep';
-import { BookingAvailabilityFields } from './BookingAvailabilityFields';
+import {
+  BookingAvailabilityFields,
+  BookingStatusField,
+  renderLabel,
+  WaitingListUrlField,
+} from './BookingAvailabilityFields';
 
 const schema = yup
   .object({
@@ -275,14 +291,40 @@ const ReservationPeriod = ({
   );
 };
 
+const LinkModes = {
+  SAME: 'same',
+  SEPARATE: 'separate',
+} as const;
+
+type LinkMode = Values<typeof LinkModes>;
+
+const hasSameLinks = (subEvents: SubEvent[]) => {
+  const toLinks = (subEvent: SubEvent) =>
+    [
+      subEvent.bookingInfo?.url ?? '',
+      subEvent.bookingAvailability?.waitingListUrl ?? '',
+    ].join('|');
+
+  return subEvents.every(
+    (subEvent) => toLinks(subEvent) === toLinks(subEvents[0]),
+  );
+};
+
 type BookingAvailabilitySectionProps = {
   calendarType: Offer['calendarType'] | undefined;
   subEvents: SubEvent[];
-  onChangeSubEventAvailability: (
-    index: number,
+  linkResetKey: number;
+  linkMode: LinkMode | undefined;
+  onChangeLinkMode: (linkMode: LinkMode) => void;
+  onChangeBookingInfo: (subEventIndexes: number[], url: string) => void;
+  onChangeStatus: (
+    subEventIndex: number,
     type: Values<typeof BookingAvailabilityType>,
-    waitingListUrl?: string,
-    onError?: () => void,
+  ) => void;
+  onChangeWaitingListUrl: (
+    subEventIndexes: number[],
+    waitingListUrl: string,
+    onError: () => void,
   ) => void;
 };
 
@@ -293,15 +335,15 @@ type UrlLabelOption = { label: string; value: UrlLabelValue };
 type ReservationLinkProps = BoxProps & {
   idPrefix: string;
   url: string;
-  urlLabel: UrlLabelValue;
-  urlLabelOptions: UrlLabelOption[];
+  urlLabel?: UrlLabelValue;
+  urlLabelOptions?: UrlLabelOption[];
   onChangeBookingInfo: (url: string, urlLabel: UrlLabelValue) => void;
 };
 
 const ReservationLink = ({
   idPrefix,
   url: initialUrl,
-  urlLabel: initialUrlLabel,
+  urlLabel: initialUrlLabel = '',
   urlLabelOptions,
   onChangeBookingInfo,
   ...boxProps
@@ -336,9 +378,10 @@ const ReservationLink = ({
       <FormElement
         className="tw:flex-1"
         id={`${idPrefix}-link`}
-        label={t('create.additionalInformation.booking_info.link')}
+        label={t('create.additionalInformation.booking_info.reservation_link')}
         Component={
           <Input
+            className="tw:max-w-none"
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -350,68 +393,218 @@ const ReservationLink = ({
           t('create.additionalInformation.booking_info.url_error')
         }
       />
-      <FormElement
-        className="tw:flex-1"
-        id={`${idPrefix}-url-label`}
-        label={t(
-          'create.additionalInformation.booking_info.url_label_dropdown_label',
-        )}
-        Component={
-          <Select
-            value={urlLabel}
-            onChange={(e) => {
-              const newUrlLabel = e.target.value as UrlLabelValue;
-              setUrlLabel(newUrlLabel);
-              onChangeBookingInfo(url, newUrlLabel);
-            }}
-          >
-            {urlLabelOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        }
-      />
+      {urlLabelOptions && (
+        <FormElement
+          className="tw:flex-1"
+          id={`${idPrefix}-url-label`}
+          label={t(
+            'create.additionalInformation.booking_info.url_label_dropdown_label',
+          )}
+          Component={
+            <Select
+              value={urlLabel}
+              disabled={!url}
+              onChange={(e) => {
+                const newUrlLabel = e.target.value as UrlLabelValue;
+                setUrlLabel(newUrlLabel);
+                if (hasInvalidUrl) return;
+                onChangeBookingInfo(url, newUrlLabel);
+              }}
+            >
+              {urlLabelOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          }
+        />
+      )}
     </Inline>
   );
 };
 
+const ReservationCard = ({
+  title,
+  className,
+  children,
+}: {
+  title?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) => (
+  <div
+    className={cn(
+      'tw:overflow-hidden tw:rounded-lg tw:border tw:border-border tw:bg-panel',
+      className,
+    )}
+  >
+    {title && (
+      <div className="tw:border-b tw:border-border tw:px-3 tw:py-3">
+        <Text fontWeight="bold">{title}</Text>
+      </div>
+    )}
+    <div className="tw:flex tw:flex-col tw:gap-4 tw:p-3 tw:pb-5">
+      {children}
+    </div>
+  </div>
+);
+
 const BookingAvailabilitySection = ({
   calendarType,
   subEvents,
-  onChangeSubEventAvailability,
+  linkResetKey,
+  linkMode,
+  onChangeLinkMode,
+  onChangeBookingInfo,
+  onChangeStatus,
+  onChangeWaitingListUrl,
 }: BookingAvailabilitySectionProps) => {
+  const { t, i18n } = useTranslation();
   const isMultiple = calendarType === CalendarType.MULTIPLE;
+  const allSubEventIndexes = subEvents.map((_subEvent, index) => index);
+
+  const getDisabledReason = (subEvent: SubEvent | undefined) =>
+    isTicketmaticUrl(subEvent?.bookingInfo?.url)
+      ? t('create.additionalInformation.booking_info.managed_by_ticketmatic')
+      : undefined;
+
+  const formatSubEventPeriod = (subEvent: SubEvent) =>
+    formatPeriod(subEvent.startDate, subEvent.endDate, i18n.language, t);
+
+  const renderAvailabilityFields = (
+    subEvent: SubEvent,
+    index: number,
+    idPrefix: string,
+  ) => (
+    <BookingAvailabilityFields
+      key={subEvent.bookingInfo?.url ?? ''}
+      idPrefix={idPrefix}
+      status={
+        subEvent.bookingAvailability?.type ?? BookingAvailabilityType.AVAILABLE
+      }
+      waitingListUrl={subEvent.bookingAvailability?.waitingListUrl ?? ''}
+      disabledReason={getDisabledReason(subEvent)}
+      onChangeStatus={(status) => onChangeStatus(index, status)}
+      onChangeWaitingListUrl={(waitingListUrl, onError) =>
+        onChangeWaitingListUrl([index], waitingListUrl, onError)
+      }
+    />
+  );
+
+  if (!isMultiple) {
+    return (
+      <Stack spacing={3} minWidth="30rem" maxWidth="46rem">
+        {subEvents.map((subEvent, index) =>
+          renderAvailabilityFields(subEvent, index, 'offer'),
+        )}
+      </Stack>
+    );
+  }
+
+  const firstSubEvent = subEvents[0];
+
+  const sameLinks = (
+    <Stack spacing={5}>
+      <Box>
+        <ReservationCard>
+          <ReservationLink
+            key={linkResetKey}
+            idPrefix="all-dates"
+            url={firstSubEvent?.bookingInfo?.url ?? ''}
+            onChangeBookingInfo={(url) =>
+              onChangeBookingInfo(allSubEventIndexes, url)
+            }
+          />
+          <WaitingListUrlField
+            key={firstSubEvent?.bookingInfo?.url ?? ''}
+            id="all-dates-waiting-list-url"
+            waitingListUrl={
+              firstSubEvent?.bookingAvailability?.waitingListUrl ?? ''
+            }
+            disabledReason={getDisabledReason(firstSubEvent)}
+            onChangeWaitingListUrl={(waitingListUrl, onError) =>
+              onChangeWaitingListUrl(
+                allSubEventIndexes,
+                waitingListUrl,
+                onError,
+              )
+            }
+          />
+        </ReservationCard>
+      </Box>
+      <Stack>
+        <Text fontWeight="bold" paddingBottom={4}>
+          {renderLabel(
+            t('create.additionalInformation.booking_info.status'),
+            getDisabledReason(firstSubEvent),
+          )}
+        </Text>
+        {subEvents.map((subEvent, index) => (
+          <Box
+            key={`${subEvent.startDate}-${index}-${subEvent.bookingInfo?.url ?? ''}`}
+            paddingY={4}
+            css={`
+              border-top: 1px solid ${colors.grey3};
+            `}
+          >
+            <BookingStatusField
+              id={`subevent-${index}-status`}
+              label={formatSubEventPeriod(subEvent)}
+              isLabelInline
+              status={
+                subEvent.bookingAvailability?.type ??
+                BookingAvailabilityType.AVAILABLE
+              }
+              disabledReason={getDisabledReason(subEvent)}
+              onChangeStatus={(status) => onChangeStatus(index, status)}
+            />
+          </Box>
+        ))}
+      </Stack>
+    </Stack>
+  );
+
+  const separateLinks = subEvents.map((subEvent, index) => {
+    const idPrefix = `subevent-${index}`;
+
+    return (
+      <ReservationCard
+        key={`${subEvent.startDate}-${index}`}
+        title={formatSubEventPeriod(subEvent)}
+      >
+        <ReservationLink
+          key={linkResetKey}
+          idPrefix={idPrefix}
+          url={subEvent.bookingInfo?.url ?? ''}
+          onChangeBookingInfo={(url) => onChangeBookingInfo([index], url)}
+        />
+        {renderAvailabilityFields(subEvent, index, idPrefix)}
+      </ReservationCard>
+    );
+  });
 
   return (
-    <Stack spacing={4}>
-      <Inline stackOn="m" alignItems="flex-start" spacing={4}>
-        <Stack spacing={3} minWidth="30rem">
-          {subEvents.map((subEvent, index) => (
-            <Stack key={`${subEvent.startDate}-${index}`} spacing={2}>
-              {isMultiple && (
-                <Text fontWeight="bold" color={SUBTITLE_COLOR}>
-                  {`${format(new Date(subEvent.startDate), 'dd/MM/yyyy')} - ${format(new Date(subEvent.endDate), 'dd/MM/yyyy')}`}
-                </Text>
-              )}
-              <BookingAvailabilityFields
-                idPrefix={isMultiple ? `subevent-${index}` : 'offer'}
-                status={
-                  subEvent.bookingAvailability?.type ??
-                  BookingAvailabilityType.AVAILABLE
-                }
-                waitingListUrl={
-                  subEvent.bookingAvailability?.waitingListUrl ?? ''
-                }
-                onChangeBookingAvailability={(...args) =>
-                  onChangeSubEventAvailability(index, ...args)
-                }
-              />
-            </Stack>
-          ))}
-        </Stack>
-      </Inline>
+    <Stack spacing={4} maxWidth="46rem">
+      <Box className="tw:mb-8!">
+        <RadioButtonGroup
+          name="reservation-link-mode"
+          selected={linkMode}
+          variant={RadioButtonVariants.SUCCESS}
+          onValueChange={(value) => onChangeLinkMode(value as LinkMode)}
+          items={Object.values(LinkModes).map((mode) => ({
+            value: mode,
+            label: t(
+              `create.additionalInformation.booking_info.link_mode.${mode}`,
+            ),
+          }))}
+        />
+      </Box>
+      {linkMode === LinkModes.SAME ? (
+        sameLinks
+      ) : (
+        <div className="tw:flex tw:flex-col tw:gap-4">{separateLinks}</div>
+      )}
     </Stack>
   );
 };
@@ -429,6 +622,54 @@ const toCachedBookingAvailability = (
   };
 };
 
+const applyReservationChange = (
+  subEvent: SubEvent,
+  change: SubEventReservationChange | undefined,
+): SubEvent => {
+  if (!change) return subEvent;
+
+  const withBookingInfo =
+    change.bookingInfo === undefined
+      ? subEvent
+      : change.bookingInfo.url
+        ? { ...subEvent, bookingInfo: change.bookingInfo }
+        : omit(subEvent, 'bookingInfo');
+
+  return {
+    ...withBookingInfo,
+    ...(change.bookingAvailability && {
+      bookingAvailability: toCachedBookingAvailability(
+        change.bookingAvailability,
+        subEvent.bookingAvailability,
+      ),
+    }),
+  };
+};
+
+const toCalendarSubEvent = ({
+  startDate,
+  endDate,
+  status,
+  bookingAvailability,
+  bookingInfo,
+  childcare,
+  hasOvernightStay,
+}: SubEvent) => ({
+  startDate,
+  endDate,
+  status,
+  bookingAvailability,
+  ...(bookingInfo?.url && { bookingInfo }),
+  ...(childcare && { childcare }),
+  ...(hasOvernightStay !== undefined && { hasOvernightStay }),
+});
+
+type SubEventBookingInfoChange = {
+  subEventIndexes: number[];
+  url: string;
+  clearsAvailability: boolean;
+};
+
 type Props = StackProps & TabContentProps;
 
 const BookingInfoStep = ({
@@ -439,10 +680,19 @@ const BookingInfoStep = ({
   onValidationChange,
   ...props
 }: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selectedUrlLabel, setSelectedUrlLabel] = useState('');
   const [offerUrl, setOfferUrl] = useState('');
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
+  const [pendingTicketmaticChange, setPendingTicketmaticChange] =
+    useState<SubEventBookingInfoChange>();
+  const [linkResetKey, setLinkResetKey] = useState(0);
+  const [linkMode, setLinkMode] = useState<LinkMode>();
+  const [isSameLinksConfirmVisible, setIsSameLinksConfirmVisible] =
+    useState(false);
+  const [sameLinksSourceIndex, setSameLinksSourceIndex] = useState(0);
+  const [pendingGeneralLinkRemoval, setPendingGeneralLinkRemoval] =
+    useState<UrlLabelValue>();
   const queryClient = useQueryClient();
 
   const eventId = offerId;
@@ -509,6 +759,22 @@ const BookingInfoStep = ({
   const canEditBookingAvailability =
     calendarType === CalendarType.SINGLE ||
     calendarType === CalendarType.MULTIPLE;
+  const isSingle = calendarType === CalendarType.SINGLE;
+  const isMultiple = calendarType === CalendarType.MULTIPLE;
+  const hasGeneralLink = (isSingle || isMultiple) && !!bookingInfo?.url;
+
+  useEffect(() => {
+    if (linkMode !== undefined || !isMultiple) return;
+    setLinkMode(
+      hasSameLinks(getOfferByIdQuery.data?.subEvent ?? [])
+        ? LinkModes.SAME
+        : LinkModes.SEPARATE,
+    );
+  }, [linkMode, isMultiple, getOfferByIdQuery.data?.subEvent]);
+
+  const reservationLinkInfo = isSingle
+    ? subEvents[0]?.bookingInfo
+    : bookingInfo;
 
   const { register, handleSubmit, formState, control, setValue, getValues } =
     useForm<FormData>({
@@ -647,9 +913,27 @@ const BookingInfoStep = ({
     });
   };
 
+  const restorePreviousOffer = (
+    _error: unknown,
+    _variables: unknown,
+    context: { previousOffer?: Offer } | undefined,
+  ) => {
+    if (context?.previousOffer) {
+      queryClient.setQueryData<Offer>(
+        [scope, { id: eventId }],
+        context.previousOffer,
+      );
+    }
+    setLinkResetKey((key) => key + 1);
+  };
+
   const changeSubEventReservationMutation =
     useChangeSubEventReservationMutation({
-      onMutate: async ({ subEventIndex, bookingInfo, bookingAvailability }) => {
+      onMutate: async ({
+        changes,
+      }: {
+        changes: SubEventReservationChange[];
+      }) => {
         const queryKey = [scope, { id: eventId }];
         await queryClient.cancelQueries({ queryKey });
         const previousOffer = queryClient.getQueryData<Offer>(queryKey);
@@ -659,56 +943,218 @@ const BookingInfoStep = ({
           return {
             ...offer,
             subEvent: offer.subEvent.map((subEvent, index) =>
-              index === subEventIndex
-                ? {
-                    ...subEvent,
-                    ...(bookingInfo !== undefined && { bookingInfo }),
-                    ...(bookingAvailability && {
-                      bookingAvailability: toCachedBookingAvailability(
-                        bookingAvailability,
-                        subEvent.bookingAvailability,
-                      ),
-                    }),
-                  }
-                : subEvent,
+              applyReservationChange(
+                subEvent,
+                changes.find(({ id }) => id === index),
+              ),
             ),
           };
         });
 
         return { previousOffer };
       },
-      onError: (
-        _error,
-        _variables,
-        context: { previousOffer?: Offer } | undefined,
-      ) => {
-        if (context?.previousOffer) {
-          queryClient.setQueryData<Offer>(
-            [scope, { id: eventId }],
-            context.previousOffer,
-          );
-        }
-      },
+      onError: restorePreviousOffer,
       onSuccess: onSuccessfulChange,
     });
 
-  const handleChangeSubEventAvailability = (
+  const changeCalendarMutation = useChangeCalendarMutation({
+    onMutate: async ({
+      updatedSubEvents,
+    }: {
+      updatedSubEvents: SubEvent[];
+    }) => {
+      const queryKey = [scope, { id: eventId }];
+      await queryClient.cancelQueries({ queryKey });
+      const previousOffer = queryClient.getQueryData<Offer>(queryKey);
+
+      queryClient.setQueryData<Offer>(queryKey, (offer) =>
+        offer ? { ...offer, subEvent: updatedSubEvents } : offer,
+      );
+
+      return { previousOffer };
+    },
+    onError: restorePreviousOffer,
+    onSuccess: onSuccessfulChange,
+  });
+
+  const saveSubEventReservationChanges = (
+    changes: SubEventReservationChange[],
+    options?: { onError?: () => void; onSuccess?: () => void },
+  ) => {
+    const removesBookingInfo = changes.some(
+      ({ id, bookingInfo }) =>
+        bookingInfo && !bookingInfo.url && !!subEvents[id]?.bookingInfo?.url,
+    );
+
+    if (!removesBookingInfo) {
+      changeSubEventReservationMutation.mutate({ eventId, changes }, options);
+      return;
+    }
+
+    const updatedSubEvents = subEvents.map((subEvent, index) =>
+      applyReservationChange(
+        subEvent,
+        changes.find(({ id }) => id === index),
+      ),
+    );
+
+    changeCalendarMutation.mutate(
+      {
+        id: eventId,
+        calendarType,
+        subEvent: updatedSubEvents.map(toCalendarSubEvent),
+        updatedSubEvents,
+      },
+      options,
+    );
+  };
+
+  const handleChangeSubEventStatus = (
     subEventIndex: number,
     type: Values<typeof BookingAvailabilityType>,
-    waitingListUrl?: string,
-    onError?: () => void,
   ) => {
-    changeSubEventReservationMutation.mutate(
-      {
-        eventId,
-        subEventIndex,
+    saveSubEventReservationChanges([
+      { id: subEventIndex, bookingAvailability: { type } },
+    ]);
+  };
+
+  const handleChangeSubEventsWaitingListUrl = (
+    subEventIndexes: number[],
+    waitingListUrl: string,
+    onError: () => void,
+  ) => {
+    saveSubEventReservationChanges(
+      subEventIndexes.map((id) => ({
+        id,
         bookingAvailability: {
-          type,
-          ...(waitingListUrl !== undefined && { waitingListUrl }),
+          type:
+            subEvents[id]?.bookingAvailability?.type ??
+            BookingAvailabilityType.AVAILABLE,
+          waitingListUrl,
         },
-      },
+      })),
       { onError },
     );
+  };
+
+  const saveSubEventBookingInfo = ({
+    subEventIndexes,
+    url,
+    clearsAvailability,
+  }: SubEventBookingInfoChange) => {
+    const bookingInfo = url ? { url } : {};
+
+    saveSubEventReservationChanges(
+      subEventIndexes.map((id) => ({
+        id,
+        bookingInfo,
+        ...(clearsAvailability && {
+          bookingAvailability: {
+            type: BookingAvailabilityType.AVAILABLE,
+            waitingListUrl: '',
+          },
+        }),
+      })),
+    );
+  };
+
+  const handleChangeSubEventBookingInfo = (
+    subEventIndexes: number[],
+    url: string,
+  ) => {
+    const changedSubEvents = subEventIndexes.map((index) => subEvents[index]);
+    const clearsAvailability =
+      isTicketmaticUrl(url) &&
+      changedSubEvents.some((subEvent) => url !== subEvent?.bookingInfo?.url);
+    const change = { subEventIndexes, url, clearsAvailability };
+
+    const hasAvailabilityToClear = changedSubEvents.some(
+      (subEvent) =>
+        !!subEvent?.bookingAvailability?.waitingListUrl ||
+        (subEvent?.bookingAvailability?.type ??
+          BookingAvailabilityType.AVAILABLE) !==
+          BookingAvailabilityType.AVAILABLE,
+    );
+
+    if (clearsAvailability && hasAvailabilityToClear) {
+      setPendingTicketmaticChange(change);
+      return;
+    }
+
+    saveSubEventBookingInfo(change);
+  };
+
+  const handleChangeLinkMode = (newLinkMode: LinkMode) => {
+    if (newLinkMode === LinkModes.SAME && !hasSameLinks(subEvents)) {
+      setSameLinksSourceIndex(0);
+      setIsSameLinksConfirmVisible(true);
+      return;
+    }
+
+    setLinkMode(newLinkMode);
+  };
+
+  const handleConfirmSameLinks = () => {
+    const source = subEvents[sameLinksSourceIndex];
+    const url = source?.bookingInfo?.url ?? '';
+    const waitingListUrl = source?.bookingAvailability?.waitingListUrl ?? '';
+    const bookingInfo = url ? { url } : {};
+
+    saveSubEventReservationChanges(
+      subEvents.map((subEvent, id) => {
+        const clearsAvailability =
+          isTicketmaticUrl(url) && url !== subEvent.bookingInfo?.url;
+
+        return {
+          id,
+          bookingInfo,
+          bookingAvailability: clearsAvailability
+            ? { type: BookingAvailabilityType.AVAILABLE, waitingListUrl: '' }
+            : {
+                type:
+                  subEvent.bookingAvailability?.type ??
+                  BookingAvailabilityType.AVAILABLE,
+                waitingListUrl,
+              },
+        };
+      }),
+      { onSuccess: () => setLinkResetKey((key) => key + 1) },
+    );
+
+    setIsSameLinksConfirmVisible(false);
+    setLinkMode(LinkModes.SAME);
+  };
+
+  const handleConfirmTicketmaticChange = () => {
+    saveSubEventBookingInfo(pendingTicketmaticChange);
+    setPendingTicketmaticChange(undefined);
+  };
+
+  const handleCancelTicketmaticChange = () => {
+    setPendingTicketmaticChange(undefined);
+    setLinkResetKey((key) => key + 1);
+  };
+
+  const handleChangeGeneralLink = (
+    url: string,
+    urlLabelType: UrlLabelValue,
+  ) => {
+    if (url === '') {
+      setPendingGeneralLinkRemoval(urlLabelType);
+      return;
+    }
+
+    handleChangeOfferBookingInfo(url, urlLabelType);
+  };
+
+  const handleConfirmGeneralLinkRemoval = () => {
+    handleChangeOfferBookingInfo('', pendingGeneralLinkRemoval);
+    setPendingGeneralLinkRemoval(undefined);
+  };
+
+  const handleCancelGeneralLinkRemoval = () => {
+    setPendingGeneralLinkRemoval(undefined);
+    setLinkResetKey((key) => key + 1);
   };
 
   const handleChangeOfferBookingInfo = (url: string, urlLabelType: string) => {
@@ -808,28 +1254,164 @@ const BookingInfoStep = ({
         <Text fontWeight="bold" fontSize="1.1rem" color={SUBTITLE_COLOR}>
           {t('create.additionalInformation.booking_info.url')}
         </Text>
-        {getOfferByIdQuery.data && (
+        {hasGeneralLink && (
+          <ReservationCard
+            className="tw:mb-8! tw:max-w-[46rem]"
+            title={t(
+              'create.additionalInformation.booking_info.general_link.title',
+            )}
+          >
+            <Text>
+              {t('create.additionalInformation.booking_info.general_link.info')}
+            </Text>
+            <ReservationLink
+              key={linkResetKey}
+              idPrefix="general"
+              url={bookingInfo.url}
+              urlLabel={
+                bookingInfo.urlLabel?.en
+                  ? getUrlLabelType(bookingInfo.urlLabel.en)
+                  : ''
+              }
+              urlLabelOptions={URL_LABELS}
+              onChangeBookingInfo={handleChangeGeneralLink}
+            />
+          </ReservationCard>
+        )}
+        {getOfferByIdQuery.data && !isMultiple && (
           <ReservationLink
+            key={linkResetKey}
             idPrefix="offer"
             maxWidth="46rem"
-            url={bookingInfo?.url ?? ''}
-            urlLabel={
-              bookingInfo?.urlLabel?.en
-                ? getUrlLabelType(bookingInfo.urlLabel.en)
-                : ''
+            url={reservationLinkInfo?.url ?? ''}
+            {...(!isSingle && {
+              urlLabel: reservationLinkInfo?.urlLabel?.en
+                ? getUrlLabelType(reservationLinkInfo.urlLabel.en)
+                : '',
+              urlLabelOptions: URL_LABELS,
+            })}
+            onChangeBookingInfo={
+              isSingle
+                ? (url) => handleChangeSubEventBookingInfo([0], url)
+                : handleChangeOfferBookingInfo
             }
-            urlLabelOptions={URL_LABELS}
-            onChangeBookingInfo={handleChangeOfferBookingInfo}
+          />
+        )}
+        {canEditBookingAvailability && getOfferByIdQuery.data && (
+          <BookingAvailabilitySection
+            calendarType={calendarType}
+            subEvents={subEvents}
+            linkResetKey={linkResetKey}
+            linkMode={linkMode}
+            onChangeLinkMode={handleChangeLinkMode}
+            onChangeBookingInfo={handleChangeSubEventBookingInfo}
+            onChangeStatus={handleChangeSubEventStatus}
+            onChangeWaitingListUrl={handleChangeSubEventsWaitingListUrl}
           />
         )}
       </Stack>
-      {canEditBookingAvailability && getOfferByIdQuery.data && (
-        <BookingAvailabilitySection
-          calendarType={calendarType}
-          subEvents={subEvents}
-          onChangeSubEventAvailability={handleChangeSubEventAvailability}
-        />
-      )}
+      <Modal
+        visible={pendingGeneralLinkRemoval !== undefined}
+        variant={ModalVariants.QUESTION}
+        size={ModalSizes.MD}
+        title={t(
+          'create.additionalInformation.booking_info.general_link_remove_confirm.title',
+        )}
+        confirmTitle={t(
+          'create.additionalInformation.booking_info.general_link_remove_confirm.confirm',
+        )}
+        cancelTitle={t(
+          'create.additionalInformation.booking_info.general_link_remove_confirm.cancel',
+        )}
+        onConfirm={handleConfirmGeneralLinkRemoval}
+        onClose={handleCancelGeneralLinkRemoval}
+      >
+        <Stack padding={4}>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.general_link_remove_confirm.body',
+            )}
+          </Text>
+        </Stack>
+      </Modal>
+      <Modal
+        visible={isSameLinksConfirmVisible}
+        variant={ModalVariants.QUESTION}
+        size={ModalSizes.MD}
+        title={t(
+          'create.additionalInformation.booking_info.same_links_confirm.title',
+        )}
+        confirmTitle={t(
+          'create.additionalInformation.booking_info.same_links_confirm.confirm',
+        )}
+        cancelTitle={t(
+          'create.additionalInformation.booking_info.same_links_confirm.cancel',
+        )}
+        onConfirm={handleConfirmSameLinks}
+        onClose={() => setIsSameLinksConfirmVisible(false)}
+      >
+        <Stack padding={4} spacing={4}>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.same_links_confirm.body',
+            )}
+          </Text>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.same_links_confirm.choose',
+            )}
+          </Text>
+          <FormElement
+            id="same-links-source"
+            label={t(
+              'create.additionalInformation.booking_info.same_links_confirm.source',
+            )}
+            Component={
+              <Select
+                value={String(sameLinksSourceIndex)}
+                onChange={(e) =>
+                  setSameLinksSourceIndex(Number(e.target.value))
+                }
+              >
+                {subEvents.map((subEvent, index) => (
+                  <option key={`${subEvent.startDate}-${index}`} value={index}>
+                    {formatPeriod(
+                      subEvent.startDate,
+                      subEvent.endDate,
+                      i18n.language,
+                      t,
+                    )}
+                  </option>
+                ))}
+              </Select>
+            }
+          />
+        </Stack>
+      </Modal>
+      <Modal
+        visible={!!pendingTicketmaticChange}
+        variant={ModalVariants.QUESTION}
+        size={ModalSizes.MD}
+        title={t(
+          'create.additionalInformation.booking_info.ticketmatic_confirm.title',
+        )}
+        confirmTitle={t(
+          'create.additionalInformation.booking_info.ticketmatic_confirm.confirm',
+        )}
+        cancelTitle={t(
+          'create.additionalInformation.booking_info.ticketmatic_confirm.cancel',
+        )}
+        onConfirm={handleConfirmTicketmaticChange}
+        onClose={handleCancelTicketmaticChange}
+      >
+        <Stack padding={4}>
+          <Text>
+            {t(
+              'create.additionalInformation.booking_info.ticketmatic_confirm.body',
+            )}
+          </Text>
+        </Stack>
+      </Modal>
     </Stack>
   );
 };

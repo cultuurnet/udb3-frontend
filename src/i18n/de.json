@@ -434,13 +434,43 @@
         "email": "E-mailadres",
         "phone": "Telefoonnummer",
         "phone_error": "Keine gültige Telefonnummer",
-        "url": "Website oder Reservierungsseite",
+        "url": "Online-Reservierung & Verfügbarkeit",
         "url_error": "Keine gültige URL",
         "link": "Link",
+        "reservation_link": "Link zur Reservierungsseite",
         "waiting_list_url": "Link zur Warteliste",
+        "link_mode": {
+          "same": "Ich verwende denselben Link für alle Termine",
+          "separate": "Ich verwende separate Links pro Termin"
+        },
+        "managed_by_ticketmatic": "Verfügbarkeit und Warteliste werden von Ticketmatic verwaltet.",
+        "general_link": {
+          "title": "Allgemeiner Reservierungslink",
+          "info": "Dieser Link gilt für die gesamte Veranstaltung. Verwenden Sie vorzugsweise den Reservierungslink unten; diesen allgemeinen Link können Sie nach dem Löschen nicht erneut hinzufügen."
+        },
+        "general_link_remove_confirm": {
+          "title": "Allgemeinen Reservierungslink löschen?",
+          "body": "Der allgemeine Reservierungslink wird gelöscht und kann danach nicht mehr hinzugefügt werden. Sie können dann aber pro Termin einen Reservierungslink angeben.",
+          "confirm": "Löschen",
+          "cancel": "Abbrechen"
+        },
+        "same_links_confirm": {
+          "title": "Dieselben Links für alle Termine verwenden?",
+          "body": "Sie haben für verschiedene Termine einen eigenen Link zur Reservierungsseite und zur Warteliste angegeben. Wenn Sie auf „Bestätigen“ klicken, werden diese gelöscht.",
+          "choose": "Wählen Sie unten aus, welche Links Sie für alle Termine verwenden möchten.",
+          "source": "Links verwenden von",
+          "confirm": "Bestätigen",
+          "cancel": "Abbrechen"
+        },
+        "ticketmatic_confirm": {
+          "title": "Ticketmatic-Link speichern?",
+          "body": "Der Status und der Link zur Warteliste dieses Termins werden gelöscht. Ticketmatic verwaltet sie ab jetzt.",
+          "confirm": "Speichern",
+          "cancel": "Abbrechen"
+        },
         "status": "Status",
         "section_title": "Erkläre, wie Menschen einen Platz reservieren können",
-        "contact_details": "Kontaktdaten",
+        "contact_details": "Reservierung per E-Mail oder Telefon",
         "url_label_dropdown_label": "Text auf der Reservierungsschaltfläche",
         "url_type_labels": {
           "subscribe": "Melden Sie sich an",
@@ -449,8 +479,8 @@
           "reserve": "Plätze reservieren"
         },
         "reservation_period": {
-          "title": "Wann können sich die Leute anmelden?",
-          "toggle": "Reservierungszeitraum",
+          "title": "Wann können die Leute reservieren?",
+          "toggle": "Es gibt einen festen Reservierungszeitraum",
           "startHour": "Startuhrzeit",
           "endHour": "Enduhrzeit",
           "error": {

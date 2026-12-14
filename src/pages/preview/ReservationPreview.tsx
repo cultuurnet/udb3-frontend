@@ -129,8 +129,12 @@ const ReservationPreview = ({
   const { t } = useTranslation();
 
   const hasContactInfo = !!(bookingInfo?.phone || bookingInfo?.email);
-  const hasLink = !!bookingInfo?.url;
   const isMultiple = subEvents.length > 1;
+  const reservationLinkInfo =
+    subEvents.length === 1 && subEvents[0].bookingInfo?.url
+      ? subEvents[0].bookingInfo
+      : bookingInfo;
+  const hasLink = !!reservationLinkInfo?.url;
 
   const singleBookingAvailability = subEvents[0]?.bookingAvailability;
 
@@ -194,8 +198,8 @@ const ReservationPreview = ({
       )}
       {(hasLink || showOfferAvailability) && (
         <ReservationCard
-          url={bookingInfo?.url}
-          urlLabel={bookingInfo?.urlLabel}
+          url={reservationLinkInfo?.url}
+          urlLabel={reservationLinkInfo?.urlLabel}
           status={
             singleBookingAvailability?.type ?? BookingAvailabilityType.AVAILABLE
           }
