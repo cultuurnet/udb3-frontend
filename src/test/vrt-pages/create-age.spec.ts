@@ -28,6 +28,7 @@ const fillBirthdate = async (page: Page, id: string, date: string) => {
   const input = page.locator(`#${id}`);
   await input.fill(date);
   await input.press('Escape');
+  await input.blur();
 };
 
 const presetsHint = (page: Page) =>
