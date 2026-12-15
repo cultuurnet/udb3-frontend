@@ -40,7 +40,7 @@ screenshotPages([
   {
     title: 'create age default',
     path: CREATE_EVENT_PATH,
-    locator: formStep(NAME_AND_AGE_STEP_NUMBER),
+    locator: nameAndAgeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
@@ -50,7 +50,7 @@ screenshotPages([
   {
     title: 'create age preset',
     path: CREATE_EVENT_PATH,
-    locator: formStep(NAME_AND_AGE_STEP_NUMBER),
+    locator: nameAndAgeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
@@ -65,7 +65,7 @@ screenshotPages([
   {
     title: 'create age birthdate range',
     path: CREATE_EVENT_PATH,
-    locator: formStep(NAME_AND_AGE_STEP_NUMBER),
+    locator: nameAndAgeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
@@ -81,7 +81,7 @@ screenshotPages([
   {
     title: 'create age children only',
     path: CREATE_EVENT_PATH,
-    locator: formStep(NAME_AND_AGE_STEP_NUMBER),
+    locator: nameAndAgeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
