@@ -1,6 +1,7 @@
 import { EventTypes } from '../../../src/constants/EventTypes.ts';
 import { parseOfferId } from '../../../src/utils/parseOfferId.js';
 import { vrtDaysFromNow } from '../pins/clock.mjs';
+import { DUPLICATE_CHECK_STREET } from './addresses.mjs';
 import {
   MODERATION_LABEL,
   moderatedOfferPermissionsFixture,
@@ -14,9 +15,6 @@ const PLACE_ID = 'vrt-mock-place-1';
 
 // PlaceTypeahead sends `text=*<input>*`, so a story types exactly this.
 const PLACE_TYPEAHEAD_SEARCH = 'VRT';
-
-// One of the streets addresses.mjs offers.
-const DUPLICATE_CHECK_STREET = 'Wetstraat';
 
 // What the API stores as the end of a permanent calendar.
 const PERMANENT_AVAILABLE_TO = '2100-01-01T00:00:00+00:00';

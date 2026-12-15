@@ -1,14 +1,15 @@
 import type { Page } from '@playwright/test';
 
+import {
+  DUPLICATE_CHECK_STREET,
+  STREET_TYPEAHEAD_SEARCH,
+} from '../../../scripts/vrt/fixtures/addresses.mjs';
 import { screenshotPages } from './support';
 
 const PLACE_EDIT_PATH = '/places/vrt-mock-place-1/edit';
 
 const LOCATION_STEP_NUMBER = 4;
 const ADDITIONAL_INFORMATION_STEP_NUMBER = 6;
-
-const STREET_TYPEAHEAD_SEARCH = 'Wet';
-const DUPLICATE_STREET = 'Wetstraat';
 
 const formStep = (stepNumber: number) => (page: Page) =>
   page.getByTestId(`step-${stepNumber}`);
@@ -51,7 +52,7 @@ screenshotPages([
       const streetInput = page.getByLabel('Straat en nummer', { exact: true });
       await streetInput.fill(STREET_TYPEAHEAD_SEARCH);
       await page
-        .getByRole('option', { name: DUPLICATE_STREET, exact: true })
+        .getByRole('option', { name: DUPLICATE_CHECK_STREET, exact: true })
         .click();
       await streetInput.blur();
       await page.getByTestId('alert-danger').waitFor();
