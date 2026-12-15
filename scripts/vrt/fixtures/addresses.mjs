@@ -1,7 +1,12 @@
 const STREET_TYPEAHEAD_POSTAL_CODE = '1000';
-const STREET_TYPEAHEAD_SEARCH = 'Wet';
+export const STREET_TYPEAHEAD_SEARCH = 'Wet';
+export const DUPLICATE_CHECK_STREET = 'Wetstraat';
 
-const streetsFixture = ['Wetenschapsstraat', 'Wethoudersstraat', 'Wetstraat'];
+const streetsFixture = [
+  'Wetenschapsstraat',
+  'Wethoudersstraat',
+  DUPLICATE_CHECK_STREET,
+];
 
 export const addressesApiFixtures = [
   {
