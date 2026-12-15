@@ -445,7 +445,7 @@
           "same": "J'utilise le même lien pour toutes les dates",
           "separate": "J'utilise des liens différents par date"
         },
-        "managed_by_ticketmatic": "La disponibilité et la liste d'attente sont gérées par Ticketmatic.",
+        "managed_by_ticketmatic": "La disponibilité et la liste d'attente sont gérées sur Ticketmatic.",
         "general_link": {
           "title": "Lien de réservation général",
           "info": "Ce lien s'applique à l'ensemble de l'activité. Utilisez de préférence le lien de réservation ci-dessous ; vous ne pourrez plus ajouter ce lien général après l'avoir supprimé."
