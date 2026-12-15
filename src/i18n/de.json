@@ -443,7 +443,7 @@
           "same": "Ich verwende denselben Link für alle Termine",
           "separate": "Ich verwende separate Links pro Termin"
         },
-        "managed_by_ticketmatic": "Verfügbarkeit und Warteliste werden von Ticketmatic verwaltet.",
+        "managed_by_ticketmatic": "Verfügbarkeit und Warteliste werden auf Ticketmatic verwaltet.",
         "general_link": {
           "title": "Allgemeiner Reservierungslink",
           "info": "Dieser Link gilt für die gesamte Veranstaltung. Verwenden Sie vorzugsweise den Reservierungslink unten; diesen allgemeinen Link können Sie nach dem Löschen nicht erneut hinzufügen."
