@@ -75,7 +75,7 @@ function TabsShadcn<T extends string = string>({
       onValueChange={(v) => onSelect?.(v as T)}
       className={className}
     >
-      <ShadcnTabsList variant={shadcnVariant}>
+      <ShadcnTabsList variant={shadcnVariant} className="tw:flex-wrap">
         {tabs.map((tab) => (
           <ShadcnTabsTrigger
             key={tab.eventKey}
