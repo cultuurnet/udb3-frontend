@@ -59,6 +59,7 @@ const LanguageSwitcherButton = ({
     <Button
       {...props}
       variant={ButtonVariants.UNSTYLED}
+      className="tw:px-1.5"
       css={`
         text-decoration: underline;
         color: ${footerVariant === FooterVariants.LOGIN
