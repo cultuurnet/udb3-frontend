@@ -466,7 +466,7 @@
           "same": "Ik gebruik dezelfde link voor alle data",
           "separate": "Ik gebruik aparte links per datum"
         },
-        "managed_by_ticketmatic": "De beschikbaarheid en wachtlijst worden beheerd door Ticketmatic.",
+        "managed_by_ticketmatic": "De beschikbaarheid en wachtlijst worden beheerd op Ticketmatic.",
         "general_link": {
           "title": "Algemene reservatielink",
           "info": "Deze link geldt voor de hele activiteit. Gebruik bij voorkeur de reservatielink hieronder; deze algemene link kan je niet opnieuw toevoegen nadat je hem verwijdert."
