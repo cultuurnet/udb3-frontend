@@ -17,14 +17,20 @@ const openNameAndAgeStep = async (page: Page) => {
   await nameAndAgeStep(page).waitFor();
 };
 
-const fillAgeRange = async (page: Page, min: string, max: string) => {
+const fillAgeRange = async (
+  page: Page,
+  { min, max }: { min: string; max: string },
+) => {
   const step = nameAndAgeStep(page);
   await step.getByLabel('Van', { exact: true }).fill(min);
   await step.getByLabel('Tot', { exact: true }).fill(max);
   await step.getByLabel('Tot', { exact: true }).blur();
 };
 
-const fillBirthdate = async (page: Page, id: string, date: string) => {
+const fillBirthdate = async (
+  page: Page,
+  { id, date }: { id: string; date: string },
+) => {
   const input = page.locator(`#${id}`);
   await input.fill(date);
   await input.press('Escape');
@@ -70,8 +76,14 @@ screenshotPages([
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
       await page.getByTestId('age-input-mode-date_of_birth').click();
-      await fillBirthdate(page, 'age-birth-date-min', '01/01/1980');
-      await fillBirthdate(page, 'age-birth-date-max', '01/01/1990');
+      await fillBirthdate(page, {
+        id: 'age-birth-date-min',
+        date: '01/01/1980',
+      });
+      await fillBirthdate(page, {
+        id: 'age-birth-date-max',
+        date: '01/01/1990',
+      });
       await expect(page.locator('#age-birth-date-max')).toHaveValue(
         '01/01/1990',
       );
@@ -85,7 +97,7 @@ screenshotPages([
     fitContent: true,
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
-      await fillAgeRange(page, '6', '12');
+      await fillAgeRange(page, { min: '6', max: '12' });
       await nameAndAgeStep(page)
         .getByText('Voor wie is deze activiteit?', { exact: true })
         .waitFor();
