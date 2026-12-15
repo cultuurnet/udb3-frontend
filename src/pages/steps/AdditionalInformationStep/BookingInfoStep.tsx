@@ -1055,6 +1055,14 @@ const BookingInfoStep = ({
           },
         }),
       })),
+      clearsAvailability
+        ? {
+            onSuccess: () =>
+              queryClient.invalidateQueries({
+                queryKey: [scope, { id: eventId }],
+              }),
+          }
+        : undefined,
     );
   };
 

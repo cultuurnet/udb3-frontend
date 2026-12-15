@@ -1,6 +1,7 @@
 import { EventTypes } from '../../../src/constants/EventTypes.ts';
 import { parseOfferId } from '../../../src/utils/parseOfferId.js';
 import { vrtDaysFromNow } from '../pins/clock.mjs';
+import { DUPLICATE_CHECK_STREET } from './addresses.mjs';
 import {
   MODERATION_LABEL,
   moderatedOfferPermissionsFixture,
@@ -160,6 +161,19 @@ const placeTypeaheadMembers = [vrtMockPlace, vrtMockUitpasLocation];
 
 const placesServedById = [...placeListMembers, vrtMockUitpasLocation];
 
+const duplicatePlace = placeVariant({
+  id: 'vrt-mock-place-10',
+  nameNl: 'VRT mock locatie — duplicaat',
+});
+
+const isDuplicateCheckOnChangedStreet = (params) => {
+  const q = params.get('q') ?? '';
+  return (
+    q.includes(`NOT _id:"${PLACE_ID}"`) &&
+    q.includes(`address.\\*.streetAddress:"${DUPLICATE_CHECK_STREET}"`)
+  );
+};
+
 const withoutCalendarSummary = ({ calendarSummary, ...place }) => place;
 
 const CALENDAR_SUMMARY_CONTENT_TYPE = 'text/plain; charset=utf-8';
@@ -175,16 +189,21 @@ const placeByIdFixtures = placesServedById.map((place) => ({
 }));
 
 // Every /places/ search shares one path, so each entry narrows on what only
-// its caller sends: the typeahead's text, and the by-creator q's prefix — never
-// the rest of q, which holds the signed-in user's id. The duplicate checks and
-// the existing-places lookup match neither and fall through, rather than being
-// told three places already exist.
+// its caller sends: the typeahead's text, the duplicate check's street, and the
+// by-creator q's prefix — never the rest of q, which holds the signed-in user's
+// id. Other duplicate checks and the existing-places lookup fall through.
 export const placesApiFixtures = [
   {
     method: 'GET',
     path: '/places/',
     query: (params) => params.get('text') === `*${PLACE_TYPEAHEAD_SEARCH}*`,
     response: pagedCollection(placeTypeaheadMembers),
+  },
+  {
+    method: 'GET',
+    path: '/places/',
+    query: isDuplicateCheckOnChangedStreet,
+    response: pagedCollection([duplicatePlace]),
   },
   {
     method: 'GET',
