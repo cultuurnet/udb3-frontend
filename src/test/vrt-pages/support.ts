@@ -24,16 +24,20 @@ const fitViewportToContent = async (page: Page) => {
 
 const MODAL_OVERFLOW_HEADROOM = 2;
 
-const fitViewportToModal = async (page: Page, modal: Page | Locator) => {
-  await page.waitForLoadState('networkidle');
-  const overflow = await modal
+const modalBodyOverflow = (modal: Page | Locator) =>
+  modal
     .locator('.modal-body')
     .evaluate((element) => element.scrollHeight - element.clientHeight);
+
+const fitViewportToModal = async (page: Page, modal: Page | Locator) => {
+  await page.waitForLoadState('networkidle');
+  const overflow = await modalBodyOverflow(modal);
   const { width, height } = page.viewportSize();
   await page.setViewportSize({
     width,
     height: height + overflow * MODAL_OVERFLOW_HEADROOM,
   });
+  await expect.poll(() => modalBodyOverflow(modal)).toBeLessThanOrEqual(0);
 };
 
 type ScreenshotPage = {
