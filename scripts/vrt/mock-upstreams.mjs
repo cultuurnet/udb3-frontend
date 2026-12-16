@@ -1,8 +1,11 @@
+import { addressesApiFixtures } from './fixtures/addresses.mjs';
+import { cultuurkuurApiFixtures } from './fixtures/cultuurkuur.mjs';
 import { eventsApiFixtures } from './fixtures/events.mjs';
 import {
   globalAnnouncementsFixtures,
   globalApiFixtures,
 } from './fixtures/global.mjs';
+import { holidaysApiFixtures } from './fixtures/holidays.mjs';
 import {
   IMAGE_ENV_VAR,
   IMAGE_PINNED_URL,
@@ -36,6 +39,9 @@ export const MOCK_UPSTREAMS = [
       ...offersApiFixtures,
       ...organizersApiFixtures,
       ...uitpasApiFixtures,
+      ...cultuurkuurApiFixtures,
+      ...holidaysApiFixtures,
+      ...addressesApiFixtures,
     ],
   },
   {
