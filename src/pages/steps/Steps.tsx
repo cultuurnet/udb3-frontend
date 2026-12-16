@@ -110,7 +110,7 @@ const StepWrapper = ({
       spacing={4}
       {...getStackProps(props)}
     >
-      <Title className="tw:mb-5 tw:flex tw:items-center tw:gap-2">
+      <Title className="tw:flex tw:items-center tw:gap-2">
         <NumberIndicator>{stepNumber}</NumberIndicator>
         <Text>{title}</Text>
       </Title>
