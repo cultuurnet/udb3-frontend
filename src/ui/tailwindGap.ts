@@ -7,6 +7,7 @@ const GAP_CLASS_BY_SPACING: Record<number, string> = {
   1: 'tw:gap-[0.1333rem]',
   2: 'tw:gap-[0.2667rem]',
   3: 'tw:gap-[0.5333rem]',
+  3.5: 'tw:gap-[0.7542rem]',
   4: 'tw:gap-[1.0667rem]',
   5: 'tw:gap-[2.1333rem]',
   6: 'tw:gap-[4.2667rem]',
