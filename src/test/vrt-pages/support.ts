@@ -24,9 +24,9 @@ const fitViewportToContent = async (page: Page) => {
 
 const MODAL_OVERFLOW_HEADROOM = 2;
 
-const fitViewportToModal = async (page: Page) => {
+const fitViewportToModal = async (page: Page, modal: Page | Locator) => {
   await page.waitForLoadState('networkidle');
-  const overflow = await page
+  const overflow = await modal
     .locator('.modal-body')
     .evaluate((element) => element.scrollHeight - element.clientHeight);
   const { width, height } = page.viewportSize();
@@ -69,8 +69,9 @@ export const screenshotPages = (pages: ScreenshotPage[]) => {
       await page.goto(path);
       await beforeScreenshot?.(page);
       if (fitContent) await fitViewportToContent(page);
-      if (fitModal) await fitViewportToModal(page);
-      await takeVrtScreenshot(locator(page));
+      const target = locator(page);
+      if (fitModal) await fitViewportToModal(page, target);
+      await takeVrtScreenshot(target);
     });
   }
 };
