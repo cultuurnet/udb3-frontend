@@ -22,12 +22,27 @@ const fitViewportToContent = async (page: Page) => {
   await page.setViewportSize({ width: page.viewportSize().width, height });
 };
 
+const MODAL_OVERFLOW_HEADROOM = 2;
+
+const fitViewportToModal = async (page: Page) => {
+  await page.waitForLoadState('networkidle');
+  const overflow = await page
+    .locator('.modal-body')
+    .evaluate((element) => element.scrollHeight - element.clientHeight);
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({
+    width,
+    height: height + overflow * MODAL_OVERFLOW_HEADROOM,
+  });
+};
+
 type ScreenshotPage = {
   title: string;
   path: string;
   locator?: (page: Page) => Page | Locator;
   beforeScreenshot?: (page: Page) => Promise<void>;
   fitContent?: boolean;
+  fitModal?: boolean;
 };
 
 // Declares one test per page: navigate, optionally interact, then screenshot (defaults to `main`).
@@ -48,11 +63,13 @@ export const screenshotPages = (pages: ScreenshotPage[]) => {
     locator = (page: Page) => page.locator('main'),
     beforeScreenshot,
     fitContent,
+    fitModal,
   } of pages) {
     test(title, async ({ page }) => {
       await page.goto(path);
       await beforeScreenshot?.(page);
       if (fitContent) await fitViewportToContent(page);
+      if (fitModal) await fitViewportToModal(page);
       await takeVrtScreenshot(locator(page));
     });
   }
