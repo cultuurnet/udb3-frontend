@@ -34,6 +34,7 @@ const fillBirthdate = async (
   const input = page.locator(`#${id}`);
   await input.fill(date);
   await input.press('Escape');
+  await expect(input).toBeFocused();
   await input.blur();
 };
 
