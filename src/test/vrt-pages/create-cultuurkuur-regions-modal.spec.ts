@@ -6,7 +6,7 @@ const CREATE_EVENT_PATH = '/create?scope=events';
 
 const LOCATION_STEP_NUMBER = 4;
 
-const EXPANDED_PROVINCE = 'Provincie Antwerpen';
+const MODAL_TITLE = 'Provincie, regio of gemeente toevoegen';
 const EXPANDED_REGION = 'Regio Antwerpen';
 
 const locationStep = (page: Page) =>
@@ -15,7 +15,7 @@ const locationStep = (page: Page) =>
 const regionsModal = (page: Page) =>
   page
     .getByRole('dialog')
-    .filter({ has: page.getByText(EXPANDED_PROVINCE, { exact: true }) })
+    .filter({ has: page.getByText(MODAL_TITLE, { exact: true }) })
     .locator('.modal-content');
 
 const openRegionsModal = async (page: Page) => {
@@ -30,9 +30,7 @@ const openRegionsModal = async (page: Page) => {
   await locationStep(page)
     .getByRole('button', { name: 'Op een locatie in overleg met de school' })
     .click();
-  await locationStep(page)
-    .getByRole('button', { name: 'Provincie, regio of gemeente toevoegen' })
-    .click();
+  await locationStep(page).getByRole('button', { name: MODAL_TITLE }).click();
 };
 
 screenshotPages([
