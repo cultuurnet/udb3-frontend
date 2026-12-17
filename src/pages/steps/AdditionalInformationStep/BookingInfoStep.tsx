@@ -933,9 +933,9 @@ const BookingInfoStep = ({
   };
 
   const clearFilledInDates = async () => {
-    const filledInDateIds = subEvents
-      .map((_subEvent, id) => id)
-      .filter((id) => hasReservationInfo(subEvents[id]));
+    const filledInDateIds = subEvents.flatMap((subEvent, id) =>
+      hasReservationInfo(subEvent) ? [id] : [],
+    );
 
     if (filledInDateIds.length === 0) return true;
 
