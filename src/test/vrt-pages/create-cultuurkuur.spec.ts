@@ -52,6 +52,9 @@ screenshotPages([
           name: 'Op een locatie in overleg met de school',
         })
         .waitFor();
+      await formStep(LOCATION_STEP_NUMBER)(page)
+        .getByText('VRT mock locatie — cultuurcentrum', { exact: true })
+        .waitFor();
     },
   },
   {
