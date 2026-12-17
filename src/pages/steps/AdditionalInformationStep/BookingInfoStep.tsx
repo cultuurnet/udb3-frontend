@@ -94,9 +94,13 @@ type BookingInfo = {
   availabilityEnds?: string;
 };
 
+const DEFAULT_URL_LABEL = UrlLabelType.RESERVE;
+
 const getUrlLabelType = (
-  englishUrlLabel: string,
+  englishUrlLabel: string | undefined,
 ): Values<typeof UrlLabelType> => {
+  if (!englishUrlLabel) return DEFAULT_URL_LABEL;
+
   if (englishUrlLabel.toLowerCase().includes(UrlLabelType.AVAILABILITY))
     return UrlLabelType.AVAILABILITY;
 
@@ -109,7 +113,7 @@ const getUrlLabelType = (
   if (englishUrlLabel.toLowerCase().includes(UrlLabelType.RESERVE))
     return UrlLabelType.RESERVE;
 
-  return UrlLabelType.BUY;
+  return DEFAULT_URL_LABEL;
 };
 
 type ReservationPeriodProps = StackProps & {
@@ -315,8 +319,11 @@ type BookingAvailabilitySectionProps = {
   subEvents: SubEvent[];
   linkResetKey: number;
   linkMode: LinkMode | undefined;
+  urlLabel: UrlLabelValue;
+  urlLabelOptions: UrlLabelOption[];
   onChangeLinkMode: (linkMode: LinkMode) => void;
   onChangeBookingInfo: (subEventIndexes: number[], url: string) => void;
+  onChangeUrlLabel: (urlLabel: UrlLabelValue) => void;
   onChangeStatus: (
     subEventIndex: number,
     type: Values<typeof BookingAvailabilityType>,
@@ -340,10 +347,53 @@ type ReservationLinkProps = BoxProps & {
   onChangeBookingInfo: (url: string, urlLabel: UrlLabelValue) => void;
 };
 
+type UrlLabelFieldProps = {
+  id: string;
+  value: UrlLabelValue;
+  options: UrlLabelOption[];
+  disabled?: boolean;
+  onChange: (urlLabel: UrlLabelValue) => void;
+  className?: string;
+};
+
+const UrlLabelField = ({
+  id,
+  value,
+  options,
+  disabled,
+  onChange,
+  className,
+}: UrlLabelFieldProps) => {
+  const { t } = useTranslation();
+
+  return (
+    <FormElement
+      className={className}
+      id={id}
+      label={t(
+        'create.additionalInformation.booking_info.url_label_dropdown_label',
+      )}
+      Component={
+        <Select
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value as UrlLabelValue)}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </Select>
+      }
+    />
+  );
+};
+
 const ReservationLink = ({
   idPrefix,
   url: initialUrl,
-  urlLabel: initialUrlLabel = '',
+  urlLabel: initialUrlLabel = DEFAULT_URL_LABEL,
   urlLabelOptions,
   onChangeBookingInfo,
   ...boxProps
@@ -394,30 +444,17 @@ const ReservationLink = ({
         }
       />
       {urlLabelOptions && (
-        <FormElement
+        <UrlLabelField
           className="tw:flex-1"
           id={`${idPrefix}-url-label`}
-          label={t(
-            'create.additionalInformation.booking_info.url_label_dropdown_label',
-          )}
-          Component={
-            <Select
-              value={urlLabel}
-              disabled={!url}
-              onChange={(e) => {
-                const newUrlLabel = e.target.value as UrlLabelValue;
-                setUrlLabel(newUrlLabel);
-                if (hasInvalidUrl) return;
-                onChangeBookingInfo(url, newUrlLabel);
-              }}
-            >
-              {urlLabelOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          }
+          value={urlLabel}
+          options={urlLabelOptions}
+          disabled={!url}
+          onChange={(newUrlLabel) => {
+            setUrlLabel(newUrlLabel);
+            if (hasInvalidUrl) return;
+            onChangeBookingInfo(url, newUrlLabel);
+          }}
         />
       )}
     </Inline>
@@ -455,8 +492,11 @@ const BookingAvailabilitySection = ({
   subEvents,
   linkResetKey,
   linkMode,
+  urlLabel,
+  urlLabelOptions,
   onChangeLinkMode,
   onChangeBookingInfo,
+  onChangeUrlLabel,
   onChangeStatus,
   onChangeWaitingListUrl,
 }: BookingAvailabilitySectionProps) => {
@@ -586,6 +626,12 @@ const BookingAvailabilitySection = ({
 
   return (
     <Stack spacing={4} maxWidth="46rem">
+      <UrlLabelField
+        id="all-dates-url-label"
+        value={urlLabel}
+        options={urlLabelOptions}
+        onChange={onChangeUrlLabel}
+      />
       <Box className="tw:mb-8!">
         <RadioButtonGroup
           name="reservation-link-mode"
@@ -667,6 +713,7 @@ const toCalendarSubEvent = ({
 type SubEventBookingInfoChange = {
   subEventIndexes: number[];
   url: string;
+  urlLabel: UrlLabelValue;
   clearsAvailability: boolean;
 };
 
@@ -692,6 +739,8 @@ const BookingInfoStep = ({
     useState(false);
   const [sameLinksSourceIndex, setSameLinksSourceIndex] = useState(0);
   const [pendingGeneralLinkRemoval, setPendingGeneralLinkRemoval] =
+    useState<UrlLabelValue>();
+  const [selectedSubEventUrlLabel, setSelectedSubEventUrlLabel] =
     useState<UrlLabelValue>();
   const queryClient = useQueryClient();
 
@@ -775,6 +824,20 @@ const BookingInfoStep = ({
   const reservationLinkInfo = isSingle
     ? subEvents[0]?.bookingInfo
     : bookingInfo;
+
+  const subEventUrlLabel =
+    selectedSubEventUrlLabel ??
+    getUrlLabelType(
+      subEvents.find((subEvent) => !!subEvent.bookingInfo?.url)?.bookingInfo
+        ?.urlLabel?.en,
+    );
+
+  const toUrlLabelTranslations = (urlLabelType: string) =>
+    URL_LABEL_TRANSLATIONS[urlLabelType] ??
+    URL_LABEL_TRANSLATIONS[DEFAULT_URL_LABEL];
+
+  const toSubEventBookingInfo = (url: string, urlLabelType: UrlLabelValue) =>
+    url ? { url, urlLabel: toUrlLabelTranslations(urlLabelType) } : {};
 
   const { register, handleSubmit, formState, control, setValue, getValues } =
     useForm<FormData>({
@@ -871,9 +934,7 @@ const BookingInfoStep = ({
   const handleAddBookingInfoMutation = (newBookingInfo: BookingInfo) => {
     const bookingInfo = newBookingInfo;
     const newUrlLabels =
-      bookingInfo.urlLabel ??
-      URL_LABEL_TRANSLATIONS[selectedUrlLabel] ??
-      URL_LABEL_TRANSLATIONS.reserve;
+      bookingInfo.urlLabel ?? toUrlLabelTranslations(selectedUrlLabel);
 
     if (bookingInfo.url) {
       bookingInfo.url = prefixUrlWithHttps(bookingInfo.url);
@@ -1040,9 +1101,10 @@ const BookingInfoStep = ({
   const saveSubEventBookingInfo = ({
     subEventIndexes,
     url,
+    urlLabel,
     clearsAvailability,
   }: SubEventBookingInfoChange) => {
-    const bookingInfo = url ? { url } : {};
+    const bookingInfo = toSubEventBookingInfo(url, urlLabel);
 
     saveSubEventReservationChanges(
       subEventIndexes.map((id) => ({
@@ -1069,12 +1131,13 @@ const BookingInfoStep = ({
   const handleChangeSubEventBookingInfo = (
     subEventIndexes: number[],
     url: string,
+    urlLabel: UrlLabelValue = subEventUrlLabel,
   ) => {
     const changedSubEvents = subEventIndexes.map((index) => subEvents[index]);
     const clearsAvailability =
       isTicketmaticUrl(url) &&
       changedSubEvents.some((subEvent) => url !== subEvent?.bookingInfo?.url);
-    const change = { subEventIndexes, url, clearsAvailability };
+    const change = { subEventIndexes, url, urlLabel, clearsAvailability };
 
     const hasAvailabilityToClear = changedSubEvents.some(
       (subEvent) =>
@@ -1092,6 +1155,28 @@ const BookingInfoStep = ({
     saveSubEventBookingInfo(change);
   };
 
+  const handleChangeSubEventsUrlLabel = (urlLabel: UrlLabelValue) => {
+    const previousUrlLabel = selectedSubEventUrlLabel;
+    setSelectedSubEventUrlLabel(urlLabel);
+
+    const changes = subEvents
+      .map((subEvent, id) => ({ id, bookingInfo: subEvent.bookingInfo }))
+      .filter(({ bookingInfo }) => !!bookingInfo?.url)
+      .map(({ id, bookingInfo }) => ({
+        id,
+        bookingInfo: {
+          ...bookingInfo,
+          ...toSubEventBookingInfo(bookingInfo.url, urlLabel),
+        },
+      }));
+
+    if (changes.length === 0) return;
+
+    saveSubEventReservationChanges(changes, {
+      onError: () => setSelectedSubEventUrlLabel(previousUrlLabel),
+    });
+  };
+
   const handleChangeLinkMode = (newLinkMode: LinkMode) => {
     if (newLinkMode === LinkModes.SAME && !hasSameLinks(subEvents)) {
       setSameLinksSourceIndex(0);
@@ -1106,7 +1191,7 @@ const BookingInfoStep = ({
     const source = subEvents[sameLinksSourceIndex];
     const url = source?.bookingInfo?.url ?? '';
     const waitingListUrl = source?.bookingAvailability?.waitingListUrl ?? '';
-    const bookingInfo = url ? { url } : {};
+    const bookingInfo = toSubEventBookingInfo(url, subEventUrlLabel);
 
     saveSubEventReservationChanges(
       subEvents.map((subEvent, id) => {
@@ -1172,8 +1257,7 @@ const BookingInfoStep = ({
     handleAddBookingInfoMutation({
       ...getValues(),
       url,
-      urlLabel:
-        URL_LABEL_TRANSLATIONS[urlLabelType] ?? URL_LABEL_TRANSLATIONS.reserve,
+      urlLabel: toUrlLabelTranslations(urlLabelType),
     });
   };
 
@@ -1276,11 +1360,7 @@ const BookingInfoStep = ({
               key={linkResetKey}
               idPrefix="general"
               url={bookingInfo.url}
-              urlLabel={
-                bookingInfo.urlLabel?.en
-                  ? getUrlLabelType(bookingInfo.urlLabel.en)
-                  : ''
-              }
+              urlLabel={getUrlLabelType(bookingInfo.urlLabel?.en)}
               urlLabelOptions={URL_LABELS}
               onChangeBookingInfo={handleChangeGeneralLink}
             />
@@ -1292,15 +1372,12 @@ const BookingInfoStep = ({
             idPrefix="offer"
             maxWidth="46rem"
             url={reservationLinkInfo?.url ?? ''}
-            {...(!isSingle && {
-              urlLabel: reservationLinkInfo?.urlLabel?.en
-                ? getUrlLabelType(reservationLinkInfo.urlLabel.en)
-                : '',
-              urlLabelOptions: URL_LABELS,
-            })}
+            urlLabel={getUrlLabelType(reservationLinkInfo?.urlLabel?.en)}
+            urlLabelOptions={URL_LABELS}
             onChangeBookingInfo={
               isSingle
-                ? (url) => handleChangeSubEventBookingInfo([0], url)
+                ? (url, urlLabel) =>
+                    handleChangeSubEventBookingInfo([0], url, urlLabel)
                 : handleChangeOfferBookingInfo
             }
           />
@@ -1311,8 +1388,13 @@ const BookingInfoStep = ({
             subEvents={subEvents}
             linkResetKey={linkResetKey}
             linkMode={linkMode}
+            urlLabel={subEventUrlLabel}
+            urlLabelOptions={URL_LABELS}
             onChangeLinkMode={handleChangeLinkMode}
-            onChangeBookingInfo={handleChangeSubEventBookingInfo}
+            onChangeBookingInfo={(subEventIndexes, url) =>
+              handleChangeSubEventBookingInfo(subEventIndexes, url)
+            }
+            onChangeUrlLabel={handleChangeSubEventsUrlLabel}
             onChangeStatus={handleChangeSubEventStatus}
             onChangeWaitingListUrl={handleChangeSubEventsWaitingListUrl}
           />
