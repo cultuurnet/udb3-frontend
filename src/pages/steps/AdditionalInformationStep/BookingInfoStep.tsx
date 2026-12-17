@@ -582,6 +582,7 @@ const BookingInfoStep = ({
   const [resetKey, setResetKey] = useState(0);
   const [isGeneralLinkRemovalVisible, setIsGeneralLinkRemovalVisible] =
     useState(false);
+  const [isRemovingGeneralLink, setIsRemovingGeneralLink] = useState(false);
   const queryClient = useQueryClient();
 
   const resetFields = () => setResetKey((key) => key + 1);
@@ -612,6 +613,8 @@ const BookingInfoStep = ({
   const hasDateLinks = subEvents.some(
     (subEvent) => !!subEvent.bookingInfo?.url,
   );
+  const showsDateLinksWarning =
+    !hasGeneralLink && hasDateLinks && !isRemovingGeneralLink;
 
   const { register, handleSubmit, formState, control, setValue, getValues } =
     useForm<FormData>({
@@ -950,15 +953,16 @@ const BookingInfoStep = ({
 
   const handleConfirmGeneralLinkRemoval = async () => {
     setIsGeneralLinkRemovalVisible(false);
-
-    const areDatesCleared = await clearFilledInDates();
-    if (!areDatesCleared) return;
+    setIsRemovingGeneralLink(true);
 
     const isGeneralLinkRemoved = await handleAddBookingInfoMutation({
       ...getValues(),
       url: '',
     });
-    if (isGeneralLinkRemoved) resetFields();
+    if (isGeneralLinkRemoved) await clearFilledInDates();
+
+    setIsRemovingGeneralLink(false);
+    resetFields();
   };
 
   const handleCancelGeneralLinkRemoval = () => {
@@ -1068,14 +1072,14 @@ const BookingInfoStep = ({
                   onChangeBookingInfo={handleChangeGeneralLink}
                 />
               </ReservationCard>
-              {!hasGeneralLink && !hasDateLinks && (
+              {!hasGeneralLink && !showsDateLinksWarning && (
                 <Alert className="tw:lg:w-md tw:lg:shrink-0">
                   {t(
                     'create.additionalInformation.booking_info.general_link.required_first',
                   )}
                 </Alert>
               )}
-              {!hasGeneralLink && hasDateLinks && (
+              {showsDateLinksWarning && (
                 <Alert
                   variant={AlertVariants.WARNING}
                   className="tw:lg:w-md tw:lg:shrink-0"

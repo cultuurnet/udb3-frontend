@@ -618,6 +618,56 @@ test.describe('General reservation link', () => {
     await expect(page.locator('#subevent-0-link')).toBeDisabled();
     expect(dateRequests).toHaveLength(0);
   });
+
+  test('keeps the general link and the date info when removing the general link fails', async ({
+    page,
+    baseURL,
+    singleEventId,
+  }) => {
+    const url = faker.internet.url();
+    const dateUrl = faker.internet.url();
+
+    await setGeneralReservationLink(page, singleEventId, url);
+
+    await page.goto(`${baseURL}/events/${singleEventId}/edit`);
+    await openReservationTab(page);
+
+    await page.locator('#subevent-0-link').fill(dateUrl);
+    const linkPatch = waitForSubEventsPatch(page);
+    await page.locator('#subevent-0-link').blur();
+    await linkPatch;
+
+    const dateRequests: string[] = [];
+    page.on('request', (request) => {
+      if (
+        (request.url().includes('/sub-events') &&
+          request.method() === 'PATCH') ||
+        (request.url().includes('/calendar') && request.method() === 'PUT')
+      ) {
+        dateRequests.push(request.url());
+      }
+    });
+    await page.route('**/bookingInfo', (route) =>
+      route.request().method() === 'PUT'
+        ? route.fulfill({ status: 500 })
+        : route.continue(),
+    );
+
+    await page.locator('#offer-link').fill('');
+    await page.locator('#offer-link').blur();
+
+    const put = waitForBookingInfoPut(page);
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Verwijderen' })
+      .click();
+    await put;
+
+    await expect(page.locator('#offer-link')).toHaveValue(url);
+    await expect(page.locator('#subevent-0-link')).toBeEnabled();
+    await expect(page.locator('#subevent-0-link')).toHaveValue(dateUrl);
+    expect(dateRequests).toHaveLength(0);
+  });
 });
 
 test.describe('Calendar edits preserve subEvent reservation', () => {
