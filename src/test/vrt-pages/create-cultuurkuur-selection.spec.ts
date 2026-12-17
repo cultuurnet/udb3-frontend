@@ -25,9 +25,7 @@ const chooseCultuurkuurType = async (page: Page) => {
   );
   await educationSwitch.click();
   await expect(educationSwitch).toBeChecked();
-  await page
-    .getByRole('button', { name: 'Theatervoorstelling', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Spel of quiz', exact: true }).click();
 };
 
 const chooseSchoolLocation = async (page: Page) => {
