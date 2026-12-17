@@ -439,6 +439,7 @@
         "link": "Link",
         "reservation_link": "Link zur Reservierungsseite",
         "waiting_list_url": "Link zur Warteliste",
+        "links_title": "Link zur Reservierungsseite und Warteliste",
         "link_mode": {
           "same": "Ich verwende denselben Link für alle Termine",
           "separate": "Ich verwende separate Links pro Termin"

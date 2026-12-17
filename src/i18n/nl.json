@@ -462,6 +462,7 @@
         "link": "Link",
         "reservation_link": "Link naar reservatiepagina",
         "waiting_list_url": "Link naar wachtlijst",
+        "links_title": "Link naar reservatiepagina en wachtlijst",
         "link_mode": {
           "same": "Ik gebruik dezelfde link voor alle data",
           "separate": "Ik gebruik aparte links per datum"
