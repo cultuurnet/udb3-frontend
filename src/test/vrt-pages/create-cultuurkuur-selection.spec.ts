@@ -7,6 +7,8 @@ const CREATE_EVENT_PATH = '/create?scope=events';
 const LOCATION_STEP_NUMBER = 4;
 const NAME_AND_AGE_STEP_NUMBER = 5;
 
+const EDUCATION_LEVELS_MODAL_TITLE = 'Onderwijsniveaus toevoegen';
+
 const formStep = (stepNumber: number) => (page: Page) =>
   page.getByTestId(`step-${stepNumber}`);
 
@@ -16,7 +18,9 @@ const nameAndAgeStep = formStep(NAME_AND_AGE_STEP_NUMBER);
 const educationLevelsModal = (page: Page) =>
   page
     .getByRole('dialog')
-    .filter({ has: page.getByText('Hoger onderwijs', { exact: true }) })
+    .filter({
+      has: page.getByText(EDUCATION_LEVELS_MODAL_TITLE, { exact: true }),
+    })
     .locator('.modal-content');
 
 const chooseCultuurkuurType = async (page: Page) => {
@@ -76,7 +80,7 @@ screenshotPages([
     beforeScreenshot: async (page) => {
       await chooseSchoolLocation(page);
       await nameAndAgeStep(page)
-        .getByRole('button', { name: 'Onderwijsniveaus toevoegen' })
+        .getByRole('button', { name: EDUCATION_LEVELS_MODAL_TITLE })
         .click();
       await educationLevelsModal(page)
         .getByText('Deeltijds kunstonderwijs', { exact: true })
