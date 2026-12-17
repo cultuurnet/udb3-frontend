@@ -870,19 +870,16 @@ const BookingInfoStep = ({
       ? { url, urlLabel: getUrlLabelTranslations(urlLabel) }
       : {};
 
-    if (!clearsAvailability) {
-      saveSubEventReservationChanges([{ id: subEventIndex, bookingInfo }]);
-      return;
-    }
-
     const isSaved = await saveSubEventReservationChanges([
       {
         id: subEventIndex,
         bookingInfo,
-        bookingAvailability: CLEARED_BOOKING_AVAILABILITY,
+        bookingAvailability: clearsAvailability
+          ? CLEARED_BOOKING_AVAILABILITY
+          : undefined,
       },
     ]);
-    if (isSaved) {
+    if (isSaved && clearsAvailability) {
       queryClient.invalidateQueries({ queryKey: [scope, { id: eventId }] });
     }
   };
