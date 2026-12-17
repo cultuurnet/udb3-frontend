@@ -627,11 +627,15 @@ const BookingAvailabilitySection = ({
   return (
     <Stack spacing={4} maxWidth="46rem">
       <UrlLabelField
+        className="tw:mb-8!"
         id="all-dates-url-label"
         value={urlLabel}
         options={urlLabelOptions}
         onChange={onChangeUrlLabel}
       />
+      <Text fontWeight="bold">
+        {t('create.additionalInformation.booking_info.links_title')}
+      </Text>
       <Box className="tw:mb-8!">
         <RadioButtonGroup
           name="reservation-link-mode"
@@ -778,6 +782,12 @@ const BookingInfoStep = ({
   const URL_LABELS = [
     {
       label: t(
+        'create.additionalInformation.booking_info.url_type_labels.reserve',
+      ),
+      value: UrlLabelType.RESERVE,
+    },
+    {
+      label: t(
         'create.additionalInformation.booking_info.url_type_labels.subscribe',
       ),
       value: UrlLabelType.SUBSCRIBE,
@@ -785,12 +795,6 @@ const BookingInfoStep = ({
     {
       label: t('create.additionalInformation.booking_info.url_type_labels.buy'),
       value: UrlLabelType.BUY,
-    },
-    {
-      label: t(
-        'create.additionalInformation.booking_info.url_type_labels.reserve',
-      ),
-      value: UrlLabelType.RESERVE,
     },
     {
       label: t(

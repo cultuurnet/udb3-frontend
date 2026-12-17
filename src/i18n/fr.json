@@ -441,6 +441,7 @@
         "link": "Lien",
         "reservation_link": "Lien vers la page de réservation",
         "waiting_list_url": "Lien vers la liste d'attente",
+        "links_title": "Lien vers la page de réservation et la liste d'attente",
         "link_mode": {
           "same": "J'utilise le même lien pour toutes les dates",
           "separate": "J'utilise des liens différents par date"
