@@ -7,11 +7,17 @@ import {
   useAuthenticatedQuery,
 } from './authenticated-query';
 
+type DistributionKey = {
+  id: number;
+  name: string;
+  enabled: boolean;
+};
+
 type CardSystem = {
   id: number;
   name: string;
   enabled: boolean;
-  distributionKeys?: any[];
+  distributionKeys: Record<number, DistributionKey>;
 };
 
 const getCardSystemForEvent = async ({ headers, eventId }) => {
@@ -100,4 +106,4 @@ export {
   useDeleteCardSystemFromEventMutation,
   useGetCardSystemForEventQuery,
 };
-export type { CardSystem };
+export type { CardSystem, DistributionKey };

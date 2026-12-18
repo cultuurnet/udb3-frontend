@@ -12,6 +12,7 @@ import {
 import { useCreateOrganizerMutation } from '@/hooks/api/organizers';
 import {
   CardSystem,
+  DistributionKey,
   useAddCardSystemToEventMutation,
   useChangeDistributionKeyMutation,
   useDeleteCardSystemFromEventMutation,
@@ -250,10 +251,13 @@ const OrganizerStep = ({
     });
   };
 
-  const hasSelectedDistributionKey = selectedCardSystems.some(
-    (selectedCardSystem) =>
-      Object.values(selectedCardSystem.distributionKeys ?? []).length > 0,
-  );
+  const getDistributionKeys = (cardSystem: CardSystem) =>
+    Object.values(cardSystem.distributionKeys ?? {});
+
+  const isSelectedDistributionKey = (
+    cardSystem: CardSystem,
+    distributionKey: DistributionKey,
+  ) => isSelected(cardSystem) && distributionKey.enabled;
 
   return (
     <Stack {...getStackProps(props)} spacing={5}>
@@ -360,7 +364,7 @@ const OrganizerStep = ({
               >
                 {cardSystem.name}
               </CheckboxWithLabel>
-              {Object.values(cardSystem.distributionKeys ?? []).length > 0 && (
+              {getDistributionKeys(cardSystem).length > 0 && (
                 <Select
                   className="tw:max-w-[20%]"
                   onChange={(e) =>
@@ -370,27 +374,30 @@ const OrganizerStep = ({
                     })
                   }
                 >
-                  <option selected={!hasSelectedDistributionKey} disabled>
+                  <option
+                    selected={
+                      !getDistributionKeys(cardSystem).some((distributionKey) =>
+                        isSelectedDistributionKey(cardSystem, distributionKey),
+                      )
+                    }
+                    disabled
+                  >
                     {t(
                       'create.additionalInformation.organizer.uitpas_select_distribution_key',
                     )}
                   </option>
-                  {Object.values(cardSystem.distributionKeys ?? []).map(
-                    (distributionKey) => (
-                      <option
-                        selected={selectedCardSystems.some(
-                          (selectedCardSystem) =>
-                            Object.values(
-                              selectedCardSystem.distributionKeys ?? [],
-                            ).some(({ id }) => id === distributionKey.id),
-                        )}
-                        value={distributionKey.id}
-                        key={distributionKey.id}
-                      >
-                        {distributionKey.name}
-                      </option>
-                    ),
-                  )}
+                  {getDistributionKeys(cardSystem).map((distributionKey) => (
+                    <option
+                      selected={isSelectedDistributionKey(
+                        cardSystem,
+                        distributionKey,
+                      )}
+                      value={distributionKey.id}
+                      key={distributionKey.id}
+                    >
+                      {distributionKey.name}
+                    </option>
+                  ))}
                 </Select>
               )}
             </Inline>
