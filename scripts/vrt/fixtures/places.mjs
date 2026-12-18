@@ -3,6 +3,7 @@ import { parseOfferId } from '../../../src/utils/parseOfferId.js';
 import { vrtDaysFromNow } from '../pins/clock.mjs';
 import {
   DUPLICATE_CHECK_STREET,
+  EXISTING_PLACE_NAME,
   EXISTING_PLACES_STREET,
 } from './addresses.mjs';
 import {
@@ -171,7 +172,7 @@ const duplicatePlace = placeVariant({
 
 const existingPlaceOnStreet = placeVariant({
   id: 'vrt-mock-place-11',
-  nameNl: 'VRT mock locatie — bestaand adres',
+  nameNl: EXISTING_PLACE_NAME,
   address: {
     nl: {
       addressCountry: 'BE',
@@ -205,9 +206,10 @@ const placeByIdFixtures = placesServedById.map((place) => ({
 }));
 
 // Every /places/ search shares one path, so each entry narrows on what only
-// its caller sends: the typeahead's text, the duplicate check's street, and the
-// by-creator q's prefix — never the rest of q, which holds the signed-in user's
-// id. Other duplicate checks and existing-places lookups fall through.
+// its caller sends: the typeahead's text, the existing-places lookup's street
+// text, the duplicate check's street, and the by-creator q's prefix — never the
+// rest of q, which holds the signed-in user's id. Other duplicate checks and
+// existing-places lookups on other streets fall through.
 export const placesApiFixtures = [
   {
     method: 'GET',

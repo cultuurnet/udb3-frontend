@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 import {
+  EXISTING_PLACE_NAME,
   EXISTING_PLACES_STREET,
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
@@ -62,14 +63,14 @@ const fillDatePicker = async (input: Locator, date: string) => {
 const fillAddress = async (page: Page) => {
   const step = addressStep(page);
   await step.getByLabel('Gemeente', { exact: true }).fill(MUNICIPALITY_SEARCH);
-  await page.getByRole('option', { name: MUNICIPALITY }).click();
+  await page.getByRole('option', { name: MUNICIPALITY, exact: true }).click();
   const streetInput = step.getByLabel('Straat en nummer', { exact: true });
   await streetInput.fill(STREET_TYPEAHEAD_SEARCH);
   await page
     .getByRole('option', { name: EXISTING_PLACES_STREET, exact: true })
     .click();
   await streetInput.blur();
-  await step.getByText('VRT mock locatie — bestaand adres').waitFor();
+  await step.getByText(EXISTING_PLACE_NAME).waitFor();
 };
 
 screenshotPages([
