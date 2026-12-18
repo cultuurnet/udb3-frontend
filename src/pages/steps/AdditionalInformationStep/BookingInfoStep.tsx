@@ -936,19 +936,21 @@ const BookingInfoStep = ({
   };
 
   const clearFilledInDates = async () => {
-    const filledInDateIds = subEvents.flatMap((subEvent, id) =>
-      hasReservationInfo(subEvent) ? [id] : [],
+    const changes = subEvents.flatMap((subEvent, id) =>
+      hasReservationInfo(subEvent)
+        ? [
+            {
+              id,
+              ...(subEvent.bookingInfo?.url && { bookingInfo: {} }),
+              bookingAvailability: CLEARED_BOOKING_AVAILABILITY,
+            },
+          ]
+        : [],
     );
 
-    if (filledInDateIds.length === 0) return true;
+    if (changes.length === 0) return true;
 
-    return saveSubEventReservationChanges(
-      filledInDateIds.map((id) => ({
-        id,
-        bookingInfo: {},
-        bookingAvailability: CLEARED_BOOKING_AVAILABILITY,
-      })),
-    );
+    return saveSubEventReservationChanges(changes);
   };
 
   const handleConfirmGeneralLinkRemoval = async () => {
