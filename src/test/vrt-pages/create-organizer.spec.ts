@@ -15,11 +15,15 @@ const formStep = (stepNumber: number) => (page: Page) =>
 
 const nameAndUrlStep = formStep(NAME_AND_URL_STEP_NUMBER);
 
-const fillWebsite = async (page: Page, website: string, text: string) => {
+const fillWebsite = async (
+  page: Page,
+  website: string,
+  expectedText: string,
+) => {
   const input = nameAndUrlStep(page).getByLabel('Website', { exact: true });
   await input.fill(website);
   await input.blur();
-  await nameAndUrlStep(page).getByText(text).waitFor();
+  await nameAndUrlStep(page).getByText(expectedText).waitFor();
 };
 
 const fillTakenWebsite = (page: Page) =>
