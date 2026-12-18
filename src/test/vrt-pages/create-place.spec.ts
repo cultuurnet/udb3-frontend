@@ -7,7 +7,6 @@ import {
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
-import { addWeeklyOpeningHours } from '../e2e/helpers/add-weekly-opening-hours';
 import { screenshotPages } from './support';
 
 const CREATE_PLACE_PATH = '/create?scope=places';
@@ -48,7 +47,15 @@ const selectType = async (page: Page) => {
 };
 
 const addOpeningHours = async (page: Page) => {
-  await addWeeklyOpeningHours(page, OPENING_DAYS);
+  await calendarStep(page)
+    .getByRole('button', { name: 'Uren toevoegen' })
+    .click();
+  const modal = page.getByRole('dialog');
+  await modal.getByRole('button', { name: 'Selecteer dag(en)' }).click();
+  for (const day of OPENING_DAYS) {
+    await modal.getByRole('checkbox', { name: day }).click();
+  }
+  await modal.getByRole('button', { name: 'Opslaan' }).click();
   await calendarStep(page).getByText('Wekelijks op:').waitFor();
 };
 
