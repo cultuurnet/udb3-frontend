@@ -1,7 +1,10 @@
 import { EventTypes } from '../../../src/constants/EventTypes.ts';
 import { parseOfferId } from '../../../src/utils/parseOfferId.js';
 import { vrtDaysFromNow } from '../pins/clock.mjs';
-import { DUPLICATE_CHECK_STREET } from './addresses.mjs';
+import {
+  DUPLICATE_CHECK_STREET,
+  EXISTING_PLACES_STREET,
+} from './addresses.mjs';
 import {
   MODERATION_LABEL,
   moderatedOfferPermissionsFixture,
@@ -166,6 +169,19 @@ const duplicatePlace = placeVariant({
   nameNl: 'VRT mock locatie — duplicaat',
 });
 
+const existingPlaceOnStreet = placeVariant({
+  id: 'vrt-mock-place-11',
+  nameNl: 'VRT mock locatie — bestaand adres',
+  address: {
+    nl: {
+      addressCountry: 'BE',
+      addressLocality: 'Brussel',
+      postalCode: '1000',
+      streetAddress: `${EXISTING_PLACES_STREET} 1`,
+    },
+  },
+});
+
 const isDuplicateCheckOnChangedStreet = (params) => {
   const q = params.get('q') ?? '';
   return (
@@ -191,13 +207,19 @@ const placeByIdFixtures = placesServedById.map((place) => ({
 // Every /places/ search shares one path, so each entry narrows on what only
 // its caller sends: the typeahead's text, the duplicate check's street, and the
 // by-creator q's prefix — never the rest of q, which holds the signed-in user's
-// id. Other duplicate checks and the existing-places lookup fall through.
+// id. Other duplicate checks and existing-places lookups fall through.
 export const placesApiFixtures = [
   {
     method: 'GET',
     path: '/places/',
     query: (params) => params.get('text') === `*${PLACE_TYPEAHEAD_SEARCH}*`,
     response: pagedCollection(placeTypeaheadMembers),
+  },
+  {
+    method: 'GET',
+    path: '/places/',
+    query: (params) => params.get('text') === `*${EXISTING_PLACES_STREET}*`,
+    response: pagedCollection([existingPlaceOnStreet]),
   },
   {
     method: 'GET',
