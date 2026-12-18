@@ -36,7 +36,6 @@ import { isUitpasOrganizer, OrganizerPicker } from './OrganizerPicker';
 
 const UitpasTranslationKeys = {
   NO_PRICE: 'no_price',
-  400: 'already_has_ticketsales',
   404: 'not_found',
   SUCCESS: 'success',
 } as const;
@@ -66,7 +65,6 @@ const OrganizerStep = ({
   const hasUitpasLabel = organizer
     ? isUitpasOrganizer(organizer, uitpasLabels)
     : false;
-  const [hasUitpasTicketSales, setHasUitpasTicketSales] = useState(false);
 
   const getCardSystemForEventQuery = useGetCardSystemForEventQuery({
     scope,
@@ -86,15 +84,10 @@ const OrganizerStep = ({
       };
     }
 
-    let status: number = getCardSystemForEventQuery.error?.status;
-    if (hasUitpasTicketSales) {
-      status = 400;
-    }
-
-    if (status === 400 || status === 404) {
+    if (getCardSystemForEventQuery.error?.status === 404) {
       return {
         variant: AlertVariants.WARNING,
-        key: UitpasTranslationKeys[status],
+        key: UitpasTranslationKeys[404],
       };
     }
 
@@ -102,12 +95,7 @@ const OrganizerStep = ({
       variant: AlertVariants.SUCCESS,
       key: UitpasTranslationKeys.SUCCESS,
     };
-  }, [
-    getCardSystemForEventQuery.error?.status,
-    hasPriceInfo,
-    hasUitpasLabel,
-    hasUitpasTicketSales,
-  ]);
+  }, [getCardSystemForEventQuery.error?.status, hasPriceInfo, hasUitpasLabel]);
 
   const cardSystems = Object.values(
     getCardSystemForEventQuery.data ?? {},
@@ -132,23 +120,12 @@ const OrganizerStep = ({
 
   const createOrganizerMutation = useCreateOrganizerMutation();
 
-  const handleUitpasTicketSalesError = (error) => {
-    if (
-      error.status === 400 &&
-      error.message.includes('Event has UiTPAS ticket sales')
-    ) {
-      setHasUitpasTicketSales(true);
-    }
-  };
-
   const addOfferOrganizerMutation = useAddOfferOrganizerMutation({
     onSuccess: onSuccessfulChange,
-    onError: handleUitpasTicketSalesError,
   });
 
   const deleteOfferOrganizerMutation = useDeleteOfferOrganizerMutation({
     onSuccess: onSuccessfulChange,
-    onError: handleUitpasTicketSalesError,
   });
 
   const addCardSystemToEventMutation = useAddCardSystemToEventMutation({
@@ -156,7 +133,6 @@ const OrganizerStep = ({
       onSuccessfulChange(data);
       queryClient.invalidateQueries({ queryKey: ['uitpas_events'] });
     },
-    onError: handleUitpasTicketSalesError,
   });
 
   const deleteCardSystemFromEventMutation =
@@ -165,7 +141,6 @@ const OrganizerStep = ({
         onSuccessfulChange(data);
         queryClient.invalidateQueries({ queryKey: ['uitpas_events'] });
       },
-      onError: handleUitpasTicketSalesError,
     });
 
   const handleAddCardSystemToEvent = (cardSystemId: number) => {
