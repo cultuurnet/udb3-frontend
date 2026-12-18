@@ -772,6 +772,7 @@ test.describe('Calendar edits preserve subEvent reservation', () => {
       [addDays(new Date(), 10), addDays(new Date(), 20)],
     );
     const eventId = await publishAndGetId(page);
+    await setGeneralReservationLink(page, eventId, faker.internet.url());
 
     const urls = [
       faker.internet.url(),
