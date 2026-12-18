@@ -948,7 +948,6 @@
         "uitpas_alert": {
           "success": "Ihre Aktivität ist jetzt als UitPAS-Aktivität registriert.",
           "no_price": "Dies ist ein UiTPAS-Organisator. Fügen Sie einen <link1>Preis</link1> hinzu, um Ihre Aktivität als UiTPAS-Aktivität zu veröffentlichen.",
-          "already_has_ticketsales": "Für diese Aktivität wurden bereits Tickets verkauft. Sie können die Organisations- und Kartensysteme nicht mehr ändern.",
           "not_found": "Diese Aktivität ist dem UiTPAS noch nicht bekannt.",
           "not_found_cta": "Als UiTPAS-Aktivität registrieren"
         }
