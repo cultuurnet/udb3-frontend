@@ -220,8 +220,8 @@ test('create event with all possible fields filled in', async ({
     .getByPlaceholder('Telefoonnummer')
     .fill(dummyEvent.bookingInfo.phone);
 
-  await page.locator('#all-dates-link').click();
-  await page.locator('#all-dates-link').fill(dummyEvent.bookingInfo.url);
+  await page.locator('#offer-link').fill(dummyEvent.bookingInfo.url);
+  await page.locator('#offer-link').blur();
 
   await page.getByLabel('Er is een vaste reservatieperiode').check();
 
