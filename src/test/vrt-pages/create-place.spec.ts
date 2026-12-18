@@ -86,9 +86,6 @@ screenshotPages([
     path: CREATE_PLACE_PATH,
     locator: formStep(SCOPE_STEP_NUMBER),
     fitContent: true,
-    beforeScreenshot: async (page) => {
-      await typeButton(page).waitFor();
-    },
   },
   {
     title: 'create place type list',
