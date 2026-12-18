@@ -16,7 +16,6 @@ import {
   useChangeDistributionKeyMutation,
   useDeleteCardSystemFromEventMutation,
   useGetCardSystemForEventQuery,
-  useGetCardSystemsForOrganizerQuery,
 } from '@/hooks/api/uitpas';
 import { useUitpasLabels } from '@/hooks/useUitpasLabels';
 import { Event } from '@/types/Event';
@@ -75,14 +74,6 @@ const OrganizerStep = ({
     isUitpasOrganizer: hasUitpasLabel && hasPriceInfo,
   });
 
-  const getCardSystemsForOrganizerQuery = useGetCardSystemsForOrganizerQuery({
-    scope,
-    organizerId: organizer?.['@id']
-      ? parseOfferId(organizer['@id'])
-      : undefined,
-    isUitpasOrganizer: hasUitpasLabel && hasPriceInfo,
-  });
-
   const uitpasAlertData = useMemo(() => {
     if (!hasUitpasLabel) {
       return;
@@ -118,34 +109,11 @@ const OrganizerStep = ({
     hasUitpasTicketSales,
   ]);
 
-  const eventCardSystems = Object.values(
+  const cardSystems = Object.values(
     getCardSystemForEventQuery.data ?? {},
   ) as CardSystem[];
 
-  const organizerCardSystems = Object.values(
-    getCardSystemsForOrganizerQuery.data ?? {},
-  ) as CardSystem[];
-
-  // On the UiTPAS REST API the event answers with every card system of its organizer, each one
-  // saying whether it is active for this event, so that call alone holds the options and the
-  // selection. On the legacy API it answers with the active ones only and the organizer call is
-  // the one that holds the options. Merging both lists gives the right options on either, and it
-  // keeps working once the organizer endpoint goes away.
-  const mergedCardSystems = new Map<number, CardSystem>(
-    organizerCardSystems.map((cardSystem) => [cardSystem.id, cardSystem]),
-  );
-
-  eventCardSystems.forEach((cardSystem) =>
-    mergedCardSystems.set(cardSystem.id, cardSystem),
-  );
-
-  const cardSystems = [...mergedCardSystems.values()];
-
-  // A missing flag means active: the legacy API only ever returns the card systems that are
-  // active for the event.
-  const selectedCardSystems = eventCardSystems.filter(
-    ({ enabled }) => enabled ?? true,
-  );
+  const selectedCardSystems = cardSystems.filter(({ enabled }) => enabled);
 
   const isSelected = (cardSystem: CardSystem) =>
     selectedCardSystems.some(({ id }) => id === cardSystem.id);
