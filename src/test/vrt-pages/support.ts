@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { pinClockToVrtNow } from '../../../scripts/vrt/pins/clock.mjs';
 import { pinReducedMotion } from '../../../scripts/vrt/pins/motion.mjs';
+import { pinInstantScroll } from '../../../scripts/vrt/pins/scroll.mjs';
 import {
   expectNoUnexpectedHosts,
   trackUnexpectedHosts,
@@ -22,12 +23,31 @@ const fitViewportToContent = async (page: Page) => {
   await page.setViewportSize({ width: page.viewportSize().width, height });
 };
 
+const MODAL_OVERFLOW_HEADROOM = 2;
+
+const modalBodyOverflow = (modal: Page | Locator) =>
+  modal
+    .locator('.modal-body')
+    .evaluate((element) => element.scrollHeight - element.clientHeight);
+
+const fitViewportToModal = async (page: Page, modal: Page | Locator) => {
+  await page.waitForLoadState('networkidle');
+  const overflow = await modalBodyOverflow(modal);
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({
+    width,
+    height: height + overflow * MODAL_OVERFLOW_HEADROOM,
+  });
+  await expect.poll(() => modalBodyOverflow(modal)).toBeLessThanOrEqual(0);
+};
+
 type ScreenshotPage = {
   title: string;
   path: string;
   locator?: (page: Page) => Page | Locator;
   beforeScreenshot?: (page: Page) => Promise<void>;
   fitContent?: boolean;
+  fitModal?: boolean;
 };
 
 // Declares one test per page: navigate, optionally interact, then screenshot (defaults to `main`).
@@ -37,6 +57,7 @@ export const screenshotPages = (pages: ScreenshotPage[]) => {
   test.beforeEach(async ({ page }) => {
     await pinClockToVrtNow(page);
     await pinReducedMotion(page);
+    await pinInstantScroll(page);
     unexpectedHosts = trackUnexpectedHosts(page);
   });
 
@@ -48,12 +69,15 @@ export const screenshotPages = (pages: ScreenshotPage[]) => {
     locator = (page: Page) => page.locator('main'),
     beforeScreenshot,
     fitContent,
+    fitModal,
   } of pages) {
     test(title, async ({ page }) => {
       await page.goto(path);
       await beforeScreenshot?.(page);
       if (fitContent) await fitViewportToContent(page);
-      await takeVrtScreenshot(locator(page));
+      const target = locator(page);
+      if (fitModal) await fitViewportToModal(page, target);
+      await takeVrtScreenshot(target);
     });
   }
 };

@@ -439,27 +439,16 @@
         "link": "Link",
         "reservation_link": "Link zur Reservierungsseite",
         "waiting_list_url": "Link zur Warteliste",
-        "link_mode": {
-          "same": "Ich verwende denselben Link für alle Termine",
-          "separate": "Ich verwende separate Links pro Termin"
-        },
         "managed_by_ticketmatic": "Verfügbarkeit und Warteliste werden auf Ticketmatic verwaltet.",
         "general_link": {
           "title": "Allgemeiner Reservierungslink",
-          "info": "Dieser Link gilt für die gesamte Veranstaltung. Verwenden Sie vorzugsweise den Reservierungslink unten; diesen allgemeinen Link können Sie nach dem Löschen nicht erneut hinzufügen."
+          "required_first": "Geben Sie zuerst einen allgemeinen Reservierungslink ein. Das kann ein Link zu Ihrer Reservierungsplattform oder zu Ihrer eigenen Website sein. Danach können Sie pro Termin spezifischere Informationen angeben.",
+          "required_for_date_links": "Manche Veranstaltungskalender zeigen nur einen Reservierungslink. Geben Sie dafür einen allgemeinen Reservierungslink ein. Danach können Sie die spezifischeren Informationen pro Termin bearbeiten."
         },
         "general_link_remove_confirm": {
           "title": "Allgemeinen Reservierungslink löschen?",
-          "body": "Der allgemeine Reservierungslink wird gelöscht und kann danach nicht mehr hinzugefügt werden. Sie können dann aber pro Termin einen Reservierungslink angeben.",
+          "body": "Der allgemeine Reservierungslink wird gelöscht. Auch Link, Button-Text, Warteliste und Status jedes Termins werden entfernt.",
           "confirm": "Löschen",
-          "cancel": "Abbrechen"
-        },
-        "same_links_confirm": {
-          "title": "Dieselben Links für alle Termine verwenden?",
-          "body": "Sie haben für verschiedene Termine einen eigenen Link zur Reservierungsseite und zur Warteliste angegeben. Wenn Sie auf „Bestätigen“ klicken, werden diese gelöscht.",
-          "choose": "Wählen Sie unten aus, welche Links Sie für alle Termine verwenden möchten.",
-          "source": "Links verwenden von",
-          "confirm": "Bestätigen",
           "cancel": "Abbrechen"
         },
         "ticketmatic_confirm": {
@@ -948,7 +937,6 @@
         "uitpas_alert": {
           "success": "Ihre Aktivität ist jetzt als UitPAS-Aktivität registriert.",
           "no_price": "Dies ist ein UiTPAS-Organisator. Fügen Sie einen <link1>Preis</link1> hinzu, um Ihre Aktivität als UiTPAS-Aktivität zu veröffentlichen.",
-          "already_has_ticketsales": "Für diese Aktivität wurden bereits Tickets verkauft. Sie können die Organisations- und Kartensysteme nicht mehr ändern.",
           "not_found": "Diese Aktivität ist dem UiTPAS noch nicht bekannt.",
           "not_found_cta": "Als UiTPAS-Aktivität registrieren"
         }
