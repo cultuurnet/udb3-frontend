@@ -74,7 +74,7 @@ const LocationPreview = ({ offer }: Props) => {
 
   const locationParts = [
     locationName,
-    ...(location.terms.length > 0
+    ...(location.terms?.length
       ? [location.terms.find((term) => term.domain === 'eventtype')?.label]
       : []),
     addressForLang?.streetAddress,
