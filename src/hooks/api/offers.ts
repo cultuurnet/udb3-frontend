@@ -720,12 +720,7 @@ const useAddContactPointMutation = (configuration = {}) =>
     ...configuration,
   });
 
-const addOfferBookingInfo = async ({
-  headers,
-  eventId,
-  bookingInfo,
-  scope,
-}) => {
+const addOfferBookingInfo = async ({ headers, eventId, bookingInfo, scope }) =>
   fetchFromApi({
     path: `/${scope}/${eventId}/bookingInfo`,
     options: {
@@ -734,7 +729,6 @@ const addOfferBookingInfo = async ({
       body: JSON.stringify({ bookingInfo }),
     },
   });
-};
 
 const useAddOfferBookingInfoMutation = (configuration = {}) =>
   useAuthenticatedMutation({

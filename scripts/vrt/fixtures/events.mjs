@@ -344,6 +344,48 @@ const vrtMockDeletedEvent = editRouteVariant({
   workflowStatus: 'DELETED',
 });
 
+const vrtDateFromNow = (days) =>
+  vrtDaysFromNow(days).toISOString().slice(0, 10);
+
+const vrtMockPermanentEvent = editRouteVariant({
+  id: 'vrt-mock-event-13',
+  nameNl: 'VRT mock evenement — permanent met openingsuren',
+  calendarType: 'permanent',
+  startDate: undefined,
+  endDate: undefined,
+  subEvent: [],
+  openingHours: [
+    {
+      dayOfWeek: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+      opens: '09:00',
+      closes: '17:00',
+      childcare: { start: '08:00', end: '18:00' },
+    },
+  ],
+  openingHoursAdjustedDays: [
+    {
+      startDate: vrtDateFromNow(7),
+      endDate: vrtDateFromNow(12),
+      description: { nl: 'VRT mock afwijkende periode — zomeruren' },
+      openingHours: [
+        {
+          dayOfWeek: ['saturday', 'sunday'],
+          opens: '10:00',
+          closes: '16:00',
+          childcare: { start: '09:00' },
+        },
+      ],
+    },
+  ],
+  openingHoursClosedDays: [
+    {
+      startDate: vrtDateFromNow(14),
+      endDate: vrtDateFromNow(18),
+      description: { nl: 'VRT mock sluitingsperiode — onderhoud' },
+    },
+  ],
+});
+
 const eventsServedById = [
   ...eventListMembers,
   vrtMockUitpasEvent,
@@ -352,6 +394,7 @@ const eventsServedById = [
   vrtMockWithoutOrganizerEvent,
   vrtMockWithoutFaqEvent,
   vrtMockDeletedEvent,
+  vrtMockPermanentEvent,
 ];
 
 const calendarSummaryById = {

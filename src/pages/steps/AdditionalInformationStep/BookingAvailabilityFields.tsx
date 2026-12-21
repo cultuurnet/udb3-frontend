@@ -4,13 +4,10 @@ import { useTranslation } from 'react-i18next';
 
 import { BookingAvailabilityType } from '@/constants/BookingAvailabilityType';
 import type { Values } from '@/types/Values';
-import type { BoxProps } from '@/ui/Box';
-import { Box } from '@/ui/Box';
 import { FormElement } from '@/ui/FormElement';
-import { getInlineProps, Inline } from '@/ui/Inline';
 import { Input } from '@/ui/Input';
-import { Label, LabelVariants } from '@/ui/Label';
 import { Select } from '@/ui/Select';
+import { cn } from '@/ui/shadcn/utils';
 import { Tooltip } from '@/ui/Tooltip';
 import { isValidUrl } from '@/utils/isValidInfo';
 import { prefixUrlWithHttps } from '@/utils/url';
@@ -43,8 +40,6 @@ const renderField = (
 type BookingStatusFieldProps = {
   id: string;
   status: BookingAvailabilityValue;
-  label?: ReactNode;
-  isLabelInline?: boolean;
   disabledReason?: string;
   onChangeStatus: (status: BookingAvailabilityValue) => void;
 };
@@ -52,8 +47,6 @@ type BookingStatusFieldProps = {
 const BookingStatusField = ({
   id,
   status: initialStatus,
-  label,
-  isLabelInline = false,
   disabledReason,
   onChangeStatus,
 }: BookingStatusFieldProps) => {
@@ -62,6 +55,7 @@ const BookingStatusField = ({
 
   const select = renderField(
     <Select
+      className="tw:w-full"
       id={id}
       disabled={!!disabledReason}
       value={status}
@@ -79,24 +73,14 @@ const BookingStatusField = ({
       </option>
     </Select>,
     disabledReason,
+    'tw:w-full',
   );
-
-  if (isLabelInline) {
-    return (
-      <Inline alignItems="center" justifyContent="space-between" spacing={5}>
-        <Label htmlFor={id} variant={LabelVariants.NORMAL}>
-          {label}
-        </Label>
-        <Box className="tw:w-48 tw:shrink-0">{select}</Box>
-      </Inline>
-    );
-  }
 
   return (
     <FormElement
       id={id}
       label={renderLabel(
-        label ?? t('create.additionalInformation.booking_info.status'),
+        t('create.additionalInformation.booking_info.status'),
         disabledReason,
       )}
       Component={select}
@@ -170,7 +154,24 @@ const WaitingListUrlField = ({
   );
 };
 
-type BookingAvailabilityFieldsProps = BoxProps & {
+const FieldsRow = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) => (
+  <div
+    className={cn(
+      'tw:grid tw:grid-cols-1 tw:items-start tw:gap-4 tw:sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+      className,
+    )}
+  >
+    {children}
+  </div>
+);
+
+type BookingAvailabilityFieldsProps = {
   idPrefix: string;
   status: BookingAvailabilityValue;
   waitingListUrl: string;
@@ -186,35 +187,21 @@ const BookingAvailabilityFields = ({
   disabledReason,
   onChangeStatus,
   onChangeWaitingListUrl,
-  ...boxProps
 }: BookingAvailabilityFieldsProps) => (
-  <Inline
-    spacing={4}
-    flexWrap="wrap"
-    alignItems="flex-start"
-    {...getInlineProps(boxProps)}
-  >
-    <Box>
-      <BookingStatusField
-        id={`${idPrefix}-status`}
-        status={status}
-        disabledReason={disabledReason}
-        onChangeStatus={onChangeStatus}
-      />
-    </Box>
+  <FieldsRow>
     <WaitingListUrlField
-      className="tw:flex-1"
       id={`${idPrefix}-waiting-list-url`}
       waitingListUrl={waitingListUrl}
       disabledReason={disabledReason}
       onChangeWaitingListUrl={onChangeWaitingListUrl}
     />
-  </Inline>
+    <BookingStatusField
+      id={`${idPrefix}-status`}
+      status={status}
+      disabledReason={disabledReason}
+      onChangeStatus={onChangeStatus}
+    />
+  </FieldsRow>
 );
 
-export {
-  BookingAvailabilityFields,
-  BookingStatusField,
-  renderLabel,
-  WaitingListUrlField,
-};
+export { BookingAvailabilityFields, FieldsRow };
