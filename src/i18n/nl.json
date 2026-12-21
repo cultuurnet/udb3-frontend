@@ -462,27 +462,16 @@
         "link": "Link",
         "reservation_link": "Link naar reservatiepagina",
         "waiting_list_url": "Link naar wachtlijst",
-        "link_mode": {
-          "same": "Ik gebruik dezelfde link voor alle data",
-          "separate": "Ik gebruik aparte links per datum"
-        },
         "managed_by_ticketmatic": "De beschikbaarheid en wachtlijst worden beheerd op Ticketmatic.",
         "general_link": {
           "title": "Algemene reservatielink",
-          "info": "Deze link geldt voor de hele activiteit. Gebruik bij voorkeur de reservatielink hieronder; deze algemene link kan je niet opnieuw toevoegen nadat je hem verwijdert."
+          "required_first": "Vul eerst een algemene reservatielink in. Dat kan een link naar je reservatieplatform of naar je eigen website zijn. Daarna kan je per datum specifiekere informatie meegeven.",
+          "required_for_date_links": "Sommige agenda’s tonen maar 1 reservatielink. Vul daarvoor een algemene reservatielink in. Daarna kan je per datum de specifiekere informatie aanpassen."
         },
         "general_link_remove_confirm": {
           "title": "Algemene reservatielink verwijderen?",
-          "body": "De algemene reservatielink wordt verwijderd en kan je daarna niet meer toevoegen. Je kan dan wel een reservatielink invullen per moment.",
+          "body": "De algemene reservatielink wordt verwijderd. Ook de link, knoptekst, wachtlijst en status van elke datum worden gewist.",
           "confirm": "Verwijderen",
-          "cancel": "Annuleren"
-        },
-        "same_links_confirm": {
-          "title": "Dezelfde links voor alle momenten gebruiken?",
-          "body": "Je hebt voor verschillende momenten een aparte link naar reservatiepagina en wachtlijst ingevuld. Door ‘bevestigen’ te klikken, worden die verwijderd.",
-          "choose": "Kies hieronder welke links je wil gebruiken voor alle momenten.",
-          "source": "Gebruik de links van",
-          "confirm": "Bevestigen",
           "cancel": "Annuleren"
         },
         "ticketmatic_confirm": {
@@ -975,7 +964,6 @@
         "uitpas_alert": {
           "success": "Je activiteit is nu geregistreerd als UiTPAS activiteit.",
           "no_price": "Dit is een UiTPAS organisator. Voeg een <link1>prijs</link1> toe om je activiteit te publiceren als UiTPAS activiteit.",
-          "already_has_ticketsales": "Er zijn al tickets verkocht voor deze activiteit. Je kan de organisatie en de kaartsystemen niet meer wijzigen.",
           "not_found": "Deze activiteit is nog niet gekend bij UiTPAS.",
           "not_found_cta": "Registreer in UiTPAS"
         }
