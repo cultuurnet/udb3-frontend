@@ -7,11 +7,17 @@ import {
   useAuthenticatedQuery,
 } from './authenticated-query';
 
+type DistributionKey = {
+  id: number;
+  name: string;
+  enabled: boolean;
+};
+
 type CardSystem = {
   id: number;
   name: string;
-  enabled?: boolean;
-  distributionKeys?: any[];
+  enabled: boolean;
+  distributionKeys: Record<number, DistributionKey>;
 };
 
 const getCardSystemForEvent = async ({ headers, eventId }) => {
@@ -37,37 +43,6 @@ const useGetCardSystemForEventQuery = (
     queryArguments: { eventId },
     enabled: scope === OfferTypes.EVENTS && !!eventId && isUitpasOrganizer,
     retry: false,
-    ...configuration,
-  });
-
-const getCardSystemsForOrganizer = async ({ headers, organizerId }) => {
-  try {
-    const res = await fetchFromApi({
-      path: `/uitpas/organizers/${organizerId.toString()}/cardSystems/`,
-      options: {
-        headers,
-      },
-    });
-    return (await res.json()) as CardSystem[];
-  } catch (error) {
-    if (error?.status === 404) {
-      return [] as CardSystem[];
-    }
-
-    throw error;
-  }
-};
-
-const useGetCardSystemsForOrganizerQuery = (
-  { scope, organizerId, isUitpasOrganizer },
-  configuration: ExtendQueryOptions<typeof getCardSystemsForOrganizer> = {},
-) =>
-  useAuthenticatedQuery({
-    queryKey: ['uitpas_organizers'],
-    queryFn: getCardSystemsForOrganizer,
-    queryArguments: { organizerId },
-    enabled: scope === OfferTypes.EVENTS && !!organizerId && isUitpasOrganizer,
-    retry: 2,
     ...configuration,
   });
 
@@ -130,6 +105,5 @@ export {
   useChangeDistributionKeyMutation,
   useDeleteCardSystemFromEventMutation,
   useGetCardSystemForEventQuery,
-  useGetCardSystemsForOrganizerQuery,
 };
-export type { CardSystem };
+export type { CardSystem, DistributionKey };

@@ -12,11 +12,11 @@ import {
 import { useCreateOrganizerMutation } from '@/hooks/api/organizers';
 import {
   CardSystem,
+  DistributionKey,
   useAddCardSystemToEventMutation,
   useChangeDistributionKeyMutation,
   useDeleteCardSystemFromEventMutation,
   useGetCardSystemForEventQuery,
-  useGetCardSystemsForOrganizerQuery,
 } from '@/hooks/api/uitpas';
 import { useUitpasLabels } from '@/hooks/useUitpasLabels';
 import { Event } from '@/types/Event';
@@ -37,7 +37,6 @@ import { isUitpasOrganizer, OrganizerPicker } from './OrganizerPicker';
 
 const UitpasTranslationKeys = {
   NO_PRICE: 'no_price',
-  400: 'already_has_ticketsales',
   404: 'not_found',
   SUCCESS: 'success',
 } as const;
@@ -67,19 +66,10 @@ const OrganizerStep = ({
   const hasUitpasLabel = organizer
     ? isUitpasOrganizer(organizer, uitpasLabels)
     : false;
-  const [hasUitpasTicketSales, setHasUitpasTicketSales] = useState(false);
 
   const getCardSystemForEventQuery = useGetCardSystemForEventQuery({
     scope,
     eventId: offerId,
-    isUitpasOrganizer: hasUitpasLabel && hasPriceInfo,
-  });
-
-  const getCardSystemsForOrganizerQuery = useGetCardSystemsForOrganizerQuery({
-    scope,
-    organizerId: organizer?.['@id']
-      ? parseOfferId(organizer['@id'])
-      : undefined,
     isUitpasOrganizer: hasUitpasLabel && hasPriceInfo,
   });
 
@@ -95,15 +85,10 @@ const OrganizerStep = ({
       };
     }
 
-    let status: number = getCardSystemForEventQuery.error?.status;
-    if (hasUitpasTicketSales) {
-      status = 400;
-    }
-
-    if (status === 400 || status === 404) {
+    if (getCardSystemForEventQuery.error?.status === 404) {
       return {
         variant: AlertVariants.WARNING,
-        key: UitpasTranslationKeys[status],
+        key: UitpasTranslationKeys[404],
       };
     }
 
@@ -111,41 +96,13 @@ const OrganizerStep = ({
       variant: AlertVariants.SUCCESS,
       key: UitpasTranslationKeys.SUCCESS,
     };
-  }, [
-    getCardSystemForEventQuery.error?.status,
-    hasPriceInfo,
-    hasUitpasLabel,
-    hasUitpasTicketSales,
-  ]);
+  }, [getCardSystemForEventQuery.error?.status, hasPriceInfo, hasUitpasLabel]);
 
-  const eventCardSystems = Object.values(
+  const cardSystems = Object.values(
     getCardSystemForEventQuery.data ?? {},
   ) as CardSystem[];
 
-  const organizerCardSystems = Object.values(
-    getCardSystemsForOrganizerQuery.data ?? {},
-  ) as CardSystem[];
-
-  // On the UiTPAS REST API the event answers with every card system of its organizer, each one
-  // saying whether it is active for this event, so that call alone holds the options and the
-  // selection. On the legacy API it answers with the active ones only and the organizer call is
-  // the one that holds the options. Merging both lists gives the right options on either, and it
-  // keeps working once the organizer endpoint goes away.
-  const mergedCardSystems = new Map<number, CardSystem>(
-    organizerCardSystems.map((cardSystem) => [cardSystem.id, cardSystem]),
-  );
-
-  eventCardSystems.forEach((cardSystem) =>
-    mergedCardSystems.set(cardSystem.id, cardSystem),
-  );
-
-  const cardSystems = [...mergedCardSystems.values()];
-
-  // A missing flag means active: the legacy API only ever returns the card systems that are
-  // active for the event.
-  const selectedCardSystems = eventCardSystems.filter(
-    ({ enabled }) => enabled ?? true,
-  );
+  const selectedCardSystems = cardSystems.filter(({ enabled }) => enabled);
 
   const isSelected = (cardSystem: CardSystem) =>
     selectedCardSystems.some(({ id }) => id === cardSystem.id);
@@ -164,23 +121,12 @@ const OrganizerStep = ({
 
   const createOrganizerMutation = useCreateOrganizerMutation();
 
-  const handleUitpasTicketSalesError = (error) => {
-    if (
-      error.status === 400 &&
-      error.message.includes('Event has UiTPAS ticket sales')
-    ) {
-      setHasUitpasTicketSales(true);
-    }
-  };
-
   const addOfferOrganizerMutation = useAddOfferOrganizerMutation({
     onSuccess: onSuccessfulChange,
-    onError: handleUitpasTicketSalesError,
   });
 
   const deleteOfferOrganizerMutation = useDeleteOfferOrganizerMutation({
     onSuccess: onSuccessfulChange,
-    onError: handleUitpasTicketSalesError,
   });
 
   const addCardSystemToEventMutation = useAddCardSystemToEventMutation({
@@ -188,7 +134,6 @@ const OrganizerStep = ({
       onSuccessfulChange(data);
       queryClient.invalidateQueries({ queryKey: ['uitpas_events'] });
     },
-    onError: handleUitpasTicketSalesError,
   });
 
   const deleteCardSystemFromEventMutation =
@@ -197,7 +142,6 @@ const OrganizerStep = ({
         onSuccessfulChange(data);
         queryClient.invalidateQueries({ queryKey: ['uitpas_events'] });
       },
-      onError: handleUitpasTicketSalesError,
     });
 
   const handleAddCardSystemToEvent = (cardSystemId: number) => {
@@ -307,10 +251,13 @@ const OrganizerStep = ({
     });
   };
 
-  const hasSelectedDistributionKey = selectedCardSystems.some(
-    (selectedCardSystem) =>
-      Object.values(selectedCardSystem.distributionKeys ?? []).length > 0,
-  );
+  const getDistributionKeys = (cardSystem: CardSystem) =>
+    Object.values(cardSystem.distributionKeys ?? {});
+
+  const isSelectedDistributionKey = (
+    cardSystem: CardSystem,
+    distributionKey: DistributionKey,
+  ) => isSelected(cardSystem) && distributionKey.enabled;
 
   return (
     <Stack {...getStackProps(props)} spacing={5}>
@@ -417,7 +364,7 @@ const OrganizerStep = ({
               >
                 {cardSystem.name}
               </CheckboxWithLabel>
-              {Object.values(cardSystem.distributionKeys ?? []).length > 0 && (
+              {getDistributionKeys(cardSystem).length > 0 && (
                 <Select
                   className="tw:max-w-[20%]"
                   onChange={(e) =>
@@ -427,27 +374,30 @@ const OrganizerStep = ({
                     })
                   }
                 >
-                  <option selected={!hasSelectedDistributionKey} disabled>
+                  <option
+                    selected={
+                      !getDistributionKeys(cardSystem).some((distributionKey) =>
+                        isSelectedDistributionKey(cardSystem, distributionKey),
+                      )
+                    }
+                    disabled
+                  >
                     {t(
                       'create.additionalInformation.organizer.uitpas_select_distribution_key',
                     )}
                   </option>
-                  {Object.values(cardSystem.distributionKeys ?? []).map(
-                    (distributionKey) => (
-                      <option
-                        selected={selectedCardSystems.some(
-                          (selectedCardSystem) =>
-                            Object.values(
-                              selectedCardSystem.distributionKeys ?? [],
-                            ).some(({ id }) => id === distributionKey.id),
-                        )}
-                        value={distributionKey.id}
-                        key={distributionKey.id}
-                      >
-                        {distributionKey.name}
-                      </option>
-                    ),
-                  )}
+                  {getDistributionKeys(cardSystem).map((distributionKey) => (
+                    <option
+                      selected={isSelectedDistributionKey(
+                        cardSystem,
+                        distributionKey,
+                      )}
+                      value={distributionKey.id}
+                      key={distributionKey.id}
+                    >
+                      {distributionKey.name}
+                    </option>
+                  ))}
                 </Select>
               )}
             </Inline>
