@@ -193,6 +193,10 @@ const organizerSearchFixture = pagedCollection(allOrganizers);
 // one belongs on a fixed url, the way labels.mjs narrows its no-results query.
 const organizerWebsiteFixture = pagedCollection([]);
 
+export const TAKEN_ORGANIZER_WEBSITE = vrtMockOrganizer.url;
+
+const takenOrganizerWebsiteFixture = pagedCollection([vrtMockOrganizer]);
+
 // Derived per id because global.mjs's role constraints name the organizer.
 const ORGANISATIES_BEWERKEN = formatPermission(
   PermissionTypes.ORGANISATIES_BEWERKEN,
@@ -302,6 +306,12 @@ export const organizersApiFixtures = [
     path: '/organizers',
     query: (params) => params.has('q'),
     response: suggestedOrganizersFixture,
+  },
+  {
+    method: 'GET',
+    path: '/organizers',
+    query: (params) => params.get('website') === TAKEN_ORGANIZER_WEBSITE,
+    response: takenOrganizerWebsiteFixture,
   },
   {
     method: 'GET',
