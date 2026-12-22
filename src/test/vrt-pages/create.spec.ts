@@ -11,6 +11,10 @@ const LOCATION_STEP_NUMBER = 4;
 
 const PLACE_TYPEAHEAD_SEARCH = 'VRT';
 
+const scopeStep = formStep(SCOPE_STEP_NUMBER);
+const typeAndThemeStep = formStep(TYPE_AND_THEME_STEP_NUMBER);
+const locationStep = formStep(LOCATION_STEP_NUMBER);
+
 const typeButton = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 
@@ -22,13 +26,13 @@ screenshotPages([
   {
     title: 'create scope event',
     path: CREATE_EVENT_PATH,
-    locator: formStep(SCOPE_STEP_NUMBER),
+    locator: scopeStep,
     fitContent: true,
   },
   {
     title: 'create type list',
     path: CREATE_EVENT_PATH,
-    locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
+    locator: typeAndThemeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await typeButton(page, 'Concert').waitFor();
@@ -37,7 +41,7 @@ screenshotPages([
   {
     title: 'create themes',
     path: CREATE_EVENT_PATH,
-    locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
+    locator: typeAndThemeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');
@@ -47,7 +51,7 @@ screenshotPages([
   {
     title: 'create type without themes',
     path: CREATE_EVENT_PATH,
-    locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
+    locator: typeAndThemeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Party of fuif');
@@ -58,7 +62,7 @@ screenshotPages([
   {
     title: 'create location place typeahead',
     path: CREATE_EVENT_PATH,
-    locator: formStep(LOCATION_STEP_NUMBER),
+    locator: locationStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');
@@ -78,7 +82,7 @@ screenshotPages([
   {
     title: 'create location online',
     path: CREATE_EVENT_PATH,
-    locator: formStep(LOCATION_STEP_NUMBER),
+    locator: locationStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');

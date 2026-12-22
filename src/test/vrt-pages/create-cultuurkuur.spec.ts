@@ -9,6 +9,10 @@ const SCOPE_STEP_NUMBER = 1;
 const CALENDAR_STEP_NUMBER = 3;
 const LOCATION_STEP_NUMBER = 4;
 
+const scopeStep = formStep(SCOPE_STEP_NUMBER);
+const calendarStep = formStep(CALENDAR_STEP_NUMBER);
+const locationStep = formStep(LOCATION_STEP_NUMBER);
+
 const switchToCultuurkuur = async (page: Page) => {
   const educationSwitch = page.getByLabel(
     'Dit is een cultuureducatieve activiteit',
@@ -34,23 +38,23 @@ screenshotPages([
   {
     title: 'create cultuurkuur scope',
     path: CREATE_EVENT_PATH,
-    locator: formStep(SCOPE_STEP_NUMBER),
+    locator: scopeStep,
     fitContent: true,
     beforeScreenshot: switchToCultuurkuur,
   },
   {
     title: 'create cultuurkuur location',
     path: CREATE_EVENT_PATH,
-    locator: formStep(LOCATION_STEP_NUMBER),
+    locator: locationStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await chooseCultuurkuurType(page);
-      await formStep(LOCATION_STEP_NUMBER)(page)
+      await locationStep(page)
         .getByRole('button', {
           name: 'Op een locatie in overleg met de school',
         })
         .waitFor();
-      await formStep(LOCATION_STEP_NUMBER)(page)
+      await locationStep(page)
         .getByText('VRT mock locatie — cultuurcentrum', { exact: true })
         .waitFor();
     },
@@ -58,11 +62,11 @@ screenshotPages([
   {
     title: 'create cultuurkuur calendar',
     path: CREATE_EVENT_PATH,
-    locator: formStep(CALENDAR_STEP_NUMBER),
+    locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await chooseCultuurkuurType(page);
-      await formStep(CALENDAR_STEP_NUMBER)(page)
+      await calendarStep(page)
         .getByRole('button', { name: 'Tijdstip in overleg met de school' })
         .waitFor();
     },

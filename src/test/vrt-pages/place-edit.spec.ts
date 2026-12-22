@@ -10,8 +10,11 @@ const PLACE_EDIT_PATH = '/places/vrt-mock-place-1/edit';
 const LOCATION_STEP_NUMBER = 4;
 const ADDITIONAL_INFORMATION_STEP_NUMBER = 6;
 
+const locationStep = formStep(LOCATION_STEP_NUMBER);
+const additionalInformationStep = formStep(ADDITIONAL_INFORMATION_STEP_NUMBER);
+
 const additionalInformationTab = {
-  locator: formStep(ADDITIONAL_INFORMATION_STEP_NUMBER),
+  locator: additionalInformationStep,
   fitContent: true,
 };
 
@@ -39,7 +42,7 @@ screenshotPages([
   {
     title: 'place edit duplicate location',
     path: PLACE_EDIT_PATH,
-    locator: formStep(LOCATION_STEP_NUMBER),
+    locator: locationStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await page

@@ -32,6 +32,8 @@ const PERIODIC_END_DATE = format(
   'dd/MM/yyyy',
 );
 
+const scopeStep = formStep(SCOPE_STEP_NUMBER);
+const typeStep = formStep(TYPE_STEP_NUMBER);
 const calendarStep = formStep(CALENDAR_STEP_NUMBER);
 const addressStep = formStep(ADDRESS_STEP_NUMBER);
 const nameAndAgeStep = formStep(NAME_AND_AGE_STEP_NUMBER);
@@ -82,13 +84,13 @@ screenshotPages([
   {
     title: 'create scope place',
     path: CREATE_PLACE_PATH,
-    locator: formStep(SCOPE_STEP_NUMBER),
+    locator: scopeStep,
     fitContent: true,
   },
   {
     title: 'create place type list',
     path: CREATE_PLACE_PATH,
-    locator: formStep(TYPE_STEP_NUMBER),
+    locator: typeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await typeButton(page).waitFor();
