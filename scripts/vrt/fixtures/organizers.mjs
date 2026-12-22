@@ -318,7 +318,7 @@ const manageOwnershipsByState = {
 
 const ownershipsPage = (ownerships, params) => {
   const start = Number(params.get('start'));
-  const limit = Number(params.get('limit'));
+  const limit = Number(params.get('limit') ?? ownerships.length);
   return {
     ...pagedCollection(ownerships.slice(start, start + limit), limit),
     totalItems: ownerships.length,
