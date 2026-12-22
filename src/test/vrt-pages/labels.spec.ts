@@ -10,28 +10,28 @@ screenshotPages([
   {
     title: 'labels search results',
     path: '/manage/labels',
-    beforeScreenshot: fillAndWaitForText(
-      SEARCH_PLACEHOLDER,
-      'verborgen',
-      'VRT mock label — verborgen',
-    ),
+    beforeScreenshot: fillAndWaitForText({
+      placeholder: SEARCH_PLACEHOLDER,
+      value: 'verborgen',
+      expectedText: 'VRT mock label — verborgen',
+    }),
   },
   {
     title: 'labels no results',
     path: '/manage/labels',
-    beforeScreenshot: fillAndWaitForText(
-      SEARCH_PLACEHOLDER,
-      'geen-resultaten-mock',
-      'Geen labels gevonden.',
-    ),
+    beforeScreenshot: fillAndWaitForText({
+      placeholder: SEARCH_PLACEHOLDER,
+      value: 'geen-resultaten-mock',
+      expectedText: 'Geen labels gevonden.',
+    }),
   },
   {
     title: 'labels error',
     path: '/manage/labels',
-    beforeScreenshot: fillAndWaitForText(
-      SEARCH_PLACEHOLDER,
-      'fout-mock',
-      'VRT mock Internal Server Error',
-    ),
+    beforeScreenshot: fillAndWaitForText({
+      placeholder: SEARCH_PLACEHOLDER,
+      value: 'fout-mock',
+      expectedText: 'VRT mock Internal Server Error',
+    }),
   },
 ]);

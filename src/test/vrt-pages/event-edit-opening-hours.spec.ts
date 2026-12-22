@@ -1,16 +1,15 @@
 import { expect, type Page } from '@playwright/test';
 
+import { OfferFormSteps } from './constants';
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const PERMANENT_EVENT_EDIT_PATH = '/events/vrt-mock-event-13/edit';
 
-const CALENDAR_STEP_NUMBER = 3;
-
 const DEVIATING_SECTION = 'Voeg afwijkende uren toe';
 const CLOSING_SECTION = 'Voeg sluitingsdagen of -periodes toe';
 
-const calendarStep = (page: Page) =>
-  page.getByTestId(`step-${CALENDAR_STEP_NUMBER}`);
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
 
 const openingHoursModal = (page: Page) =>
   page

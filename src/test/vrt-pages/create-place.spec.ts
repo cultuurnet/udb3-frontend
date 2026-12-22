@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 import {
@@ -7,15 +7,18 @@ import {
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
+import { OfferFormSteps } from './constants';
+import {
+  chooseMunicipality,
+  chooseStreet,
+  fillDatePicker,
+  formStep,
+  selectType,
+  typeButton,
+} from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_PLACE_PATH = '/create?scope=places';
-
-const SCOPE_STEP_NUMBER = 1;
-const TYPE_STEP_NUMBER = 2;
-const CALENDAR_STEP_NUMBER = 3;
-const ADDRESS_STEP_NUMBER = 4;
-const NAME_AND_AGE_STEP_NUMBER = 5;
 
 const PLACE_TYPE = 'Bioscoop';
 
@@ -31,20 +34,11 @@ const PERIODIC_END_DATE = format(
   'dd/MM/yyyy',
 );
 
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
-
-const calendarStep = formStep(CALENDAR_STEP_NUMBER);
-const addressStep = formStep(ADDRESS_STEP_NUMBER);
-const nameAndAgeStep = formStep(NAME_AND_AGE_STEP_NUMBER);
-
-const typeButton = (page: Page) =>
-  page.getByRole('button', { name: PLACE_TYPE, exact: true });
-
-const selectType = async (page: Page) => {
-  await typeButton(page).click();
-  await calendarStep(page).waitFor();
-};
+const scopeStep = formStep(OfferFormSteps.SCOPE);
+const typeStep = formStep(OfferFormSteps.TYPE);
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
+const addressStep = formStep(OfferFormSteps.LOCATION);
+const nameAndAgeStep = formStep(OfferFormSteps.NAME_AND_AGE);
 
 const addOpeningHours = async (page: Page) => {
   await calendarStep(page)
@@ -59,41 +53,32 @@ const addOpeningHours = async (page: Page) => {
   await calendarStep(page).getByText('Wekelijks op:').waitFor();
 };
 
-const fillDatePicker = async (input: Locator, date: string) => {
-  await input.fill(date);
-  await input.press('Escape');
-  await expect(input).toBeFocused();
-  await input.blur();
-  await expect(input).toHaveValue(date);
-};
-
 const fillAddress = async (page: Page) => {
-  const step = addressStep(page);
-  await step.getByLabel('Gemeente', { exact: true }).fill(MUNICIPALITY_SEARCH);
-  await page.getByRole('option', { name: MUNICIPALITY, exact: true }).click();
-  const streetInput = step.getByLabel('Straat en nummer', { exact: true });
-  await streetInput.fill(STREET_TYPEAHEAD_SEARCH);
-  await page
-    .getByRole('option', { name: EXISTING_PLACES_STREET, exact: true })
-    .click();
-  await streetInput.blur();
-  await step.getByText(EXISTING_PLACE_NAME).waitFor();
+  await chooseMunicipality(page, {
+    search: MUNICIPALITY_SEARCH,
+    municipality: MUNICIPALITY,
+  });
+  await chooseStreet(page, {
+    search: STREET_TYPEAHEAD_SEARCH,
+    street: EXISTING_PLACES_STREET,
+  });
+  await addressStep(page).getByText(EXISTING_PLACE_NAME).waitFor();
 };
 
 screenshotPages([
   {
     title: 'create scope place',
     path: CREATE_PLACE_PATH,
-    locator: formStep(SCOPE_STEP_NUMBER),
+    locator: scopeStep,
     fitContent: true,
   },
   {
     title: 'create place type list',
     path: CREATE_PLACE_PATH,
-    locator: formStep(TYPE_STEP_NUMBER),
+    locator: typeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await typeButton(page).waitFor();
+      await typeButton(page, PLACE_TYPE).waitFor();
     },
   },
   {
@@ -102,7 +87,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await selectType(page);
+      await selectType(page, PLACE_TYPE);
       await addOpeningHours(page);
     },
   },
@@ -112,7 +97,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await selectType(page);
+      await selectType(page, PLACE_TYPE);
       await calendarStep(page)
         .getByRole('radio', { name: 'Met start-en einddatum' })
         .click();
@@ -129,7 +114,7 @@ screenshotPages([
     locator: addressStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await selectType(page);
+      await selectType(page, PLACE_TYPE);
       await fillAddress(page);
     },
   },
@@ -139,7 +124,7 @@ screenshotPages([
     locator: nameAndAgeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await selectType(page);
+      await selectType(page, PLACE_TYPE);
       await fillAddress(page);
       await nameAndAgeStep(page)
         .getByLabel('Naam van de locatie', { exact: true })

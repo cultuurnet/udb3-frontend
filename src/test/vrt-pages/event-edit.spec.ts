@@ -1,5 +1,7 @@
-import { expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 
+import { OfferFormSteps } from './constants';
+import { formStep, waitForText } from './interactions';
 import { screenshotPages } from './support';
 
 const EVENT_EDIT_PATH = '/events/vrt-mock-event-1/edit';
@@ -7,17 +9,10 @@ const UITPAS_EVENT_EDIT_PATH = '/events/vrt-mock-event-7/edit';
 const CHILDREN_ONLY_EVENT_EDIT_PATH = '/events/vrt-mock-event-9/edit';
 const EVENT_WITHOUT_ORGANIZER_EDIT_PATH = '/events/vrt-mock-event-10/edit';
 
-const SCOPE_STEP_NUMBER = 1;
-const ADDITIONAL_INFORMATION_STEP_NUMBER = 6;
-
-const scopeStep = (page: Page) => page.getByTestId(`step-${SCOPE_STEP_NUMBER}`);
-
-const additionalInformationStep = (page: Page) =>
-  page.getByTestId(`step-${ADDITIONAL_INFORMATION_STEP_NUMBER}`);
-
-const waitForText = (text: string) => async (page: Page) => {
-  await page.getByText(text).waitFor();
-};
+const scopeStep = formStep(OfferFormSteps.SCOPE);
+const additionalInformationStep = formStep(
+  OfferFormSteps.ADDITIONAL_INFORMATION,
+);
 
 const additionalInformationTab = {
   locator: additionalInformationStep,

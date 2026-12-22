@@ -1,12 +1,10 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
+import { fillDatePicker, formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
-
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const CALENDAR_STEP_NUMBER = 3;
 
 const MULTIPLE_DAYS_COUNT = 3;
 
@@ -17,15 +15,7 @@ const PERIODIC_END_DATE = format(
   'dd/MM/yyyy',
 );
 
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
-
-const calendarStep = formStep(CALENDAR_STEP_NUMBER);
-
-const openCalendarStep = async (page: Page) => {
-  await page.getByRole('button', { name: 'Concert', exact: true }).click();
-  await calendarStep(page).waitFor();
-};
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
 
 const chooseFixedDays = (page: Page) =>
   calendarStep(page)
@@ -40,14 +30,6 @@ const addDayButton = (page: Page) =>
 const dateInputs = (page: Page, label: string) =>
   calendarStep(page).getByLabel(label, { exact: true });
 
-const fillDatePicker = async (input: Locator, date: string) => {
-  await input.fill(date);
-  await input.press('Escape');
-  await expect(input).toBeFocused();
-  await input.blur();
-  await expect(input).toHaveValue(date);
-};
-
 screenshotPages([
   {
     title: 'create calendar single',
@@ -55,7 +37,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await openCalendarStep(page);
+      await selectType(page, 'Concert');
       await addDayButton(page).waitFor();
     },
   },
@@ -65,7 +47,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await openCalendarStep(page);
+      await selectType(page, 'Concert');
       for (let day = 1; day < MULTIPLE_DAYS_COUNT; day++) {
         await addDayButton(page).click();
       }
@@ -78,7 +60,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await openCalendarStep(page);
+      await selectType(page, 'Concert');
       await chooseFixedDays(page);
       await fillDatePicker(dateInputs(page, 'Einde'), PERIODIC_END_DATE);
       await expect(
@@ -92,7 +74,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await openCalendarStep(page);
+      await selectType(page, 'Concert');
       await chooseFixedDays(page);
       await calendarStep(page)
         .getByRole('radio', { name: 'Permanent' })

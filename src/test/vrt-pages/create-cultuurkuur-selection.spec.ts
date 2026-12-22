@@ -1,19 +1,14 @@
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
+import { chooseSchoolLocation, formStep } from './interactions';
 import { screenshotPages } from './support';
 
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const LOCATION_STEP_NUMBER = 4;
-const NAME_AND_AGE_STEP_NUMBER = 5;
-
+const CULTUURKUUR_TYPE = 'Spel of quiz';
 const EDUCATION_LEVELS_MODAL_TITLE = 'Onderwijsniveaus toevoegen';
 
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
-
-const locationStep = formStep(LOCATION_STEP_NUMBER);
-const nameAndAgeStep = formStep(NAME_AND_AGE_STEP_NUMBER);
+const locationStep = formStep(OfferFormSteps.LOCATION);
+const nameAndAgeStep = formStep(OfferFormSteps.NAME_AND_AGE);
 
 const educationLevelsModal = (page: Page) =>
   page
@@ -23,24 +18,8 @@ const educationLevelsModal = (page: Page) =>
     })
     .locator('.modal-content');
 
-const chooseCultuurkuurType = async (page: Page) => {
-  const educationSwitch = page.getByLabel(
-    'Dit is een cultuureducatieve activiteit',
-  );
-  await educationSwitch.click();
-  await expect(educationSwitch).toBeChecked();
-  await page.getByRole('button', { name: 'Spel of quiz', exact: true }).click();
-};
-
-const chooseSchoolLocation = async (page: Page) => {
-  await chooseCultuurkuurType(page);
-  await locationStep(page)
-    .getByRole('button', { name: 'Op een locatie in overleg met de school' })
-    .click();
-};
-
 const saveWithoutSelections = async (page: Page) => {
-  await chooseSchoolLocation(page);
+  await chooseSchoolLocation(page, CULTUURKUUR_TYPE);
   await page
     .getByLabel('Naam van de activiteit')
     .fill('VRT mock cultuurkuur activiteit');
@@ -78,7 +57,7 @@ screenshotPages([
     locator: educationLevelsModal,
     fitModal: true,
     beforeScreenshot: async (page) => {
-      await chooseSchoolLocation(page);
+      await chooseSchoolLocation(page, CULTUURKUUR_TYPE);
       await nameAndAgeStep(page)
         .getByRole('button', { name: EDUCATION_LEVELS_MODAL_TITLE })
         .click();
