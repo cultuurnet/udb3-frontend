@@ -1,10 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
+import { formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
-
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const CALENDAR_STEP_NUMBER = 3;
 
 const ACTIVITY_HOURS = { start: '10:00', end: '16:00' };
 
@@ -12,10 +10,7 @@ const CHILDCARE_OUTSIDE_ACTIVITY = { start: '08:00', end: '18:00' };
 
 const CHILDCARE_INSIDE_ACTIVITY = { start: '11:00', end: '15:00' };
 
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
-
-const calendarStep = formStep(CALENDAR_STEP_NUMBER);
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
 
 const childcareTimeInput = (page: Page, edge: 'start' | 'end') =>
   calendarStep(page).locator(
@@ -27,11 +22,6 @@ const fillTime = async (input: Locator, time: string) => {
   await input.press('Escape');
   await input.blur();
   await expect(input).toHaveValue(time);
-};
-
-const openCalendarStep = async (page: Page) => {
-  await page.getByRole('button', { name: 'Concert', exact: true }).click();
-  await calendarStep(page).waitFor();
 };
 
 const fillChildcareHours = async (
@@ -55,7 +45,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await openCalendarStep(page);
+      await selectType(page, 'Concert');
       await fillChildcareHours(page, CHILDCARE_OUTSIDE_ACTIVITY);
     },
   },
@@ -65,7 +55,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await openCalendarStep(page);
+      await selectType(page, 'Concert');
       await fillChildcareHours(page, CHILDCARE_INSIDE_ACTIVITY);
       await calendarStep(page)
         .getByText('moet voor het startuur van de activiteit liggen')

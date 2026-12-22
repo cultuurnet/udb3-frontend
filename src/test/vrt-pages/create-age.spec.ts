@@ -1,18 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
+import { fillDatePicker, formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
 
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const NAME_AND_AGE_STEP_NUMBER = 5;
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
-
-const nameAndAgeStep = formStep(NAME_AND_AGE_STEP_NUMBER);
+const nameAndAgeStep = formStep(OfferFormSteps.NAME_AND_AGE);
 
 const openNameAndAgeStep = async (page: Page) => {
-  await page.getByRole('button', { name: 'Concert', exact: true }).click();
+  await selectType(page, 'Concert');
   await page.getByRole('button', { name: 'Online', exact: true }).click();
   await nameAndAgeStep(page).waitFor();
 };
@@ -25,17 +20,6 @@ const fillAgeRange = async (
   await step.getByLabel('Van', { exact: true }).fill(min);
   await step.getByLabel('Tot', { exact: true }).fill(max);
   await step.getByLabel('Tot', { exact: true }).blur();
-};
-
-const fillBirthdate = async (
-  page: Page,
-  { id, date }: { id: string; date: string },
-) => {
-  const input = page.locator(`#${id}`);
-  await input.fill(date);
-  await input.press('Escape');
-  await expect(input).toBeFocused();
-  await input.blur();
 };
 
 const presetsHint = (page: Page) =>
@@ -77,17 +61,8 @@ screenshotPages([
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
       await page.getByTestId('age-input-mode-date_of_birth').click();
-      await fillBirthdate(page, {
-        id: 'age-birth-date-min',
-        date: '01/01/1980',
-      });
-      await fillBirthdate(page, {
-        id: 'age-birth-date-max',
-        date: '01/01/1990',
-      });
-      await expect(page.locator('#age-birth-date-max')).toHaveValue(
-        '01/01/1990',
-      );
+      await fillDatePicker(page.locator('#age-birth-date-min'), '01/01/1980');
+      await fillDatePicker(page.locator('#age-birth-date-max'), '01/01/1990');
       await expect(page.getByRole('dialog')).toHaveCount(0);
     },
   },

@@ -1,22 +1,19 @@
 import { expect, type Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
+import {
+  chooseMunicipality,
+  formStep,
+  selectType,
+  typeButton,
+} from './interactions';
 import { screenshotPages } from './support';
-
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const SCOPE_STEP_NUMBER = 1;
-const TYPE_AND_THEME_STEP_NUMBER = 2;
-const LOCATION_STEP_NUMBER = 4;
 
 const PLACE_TYPEAHEAD_SEARCH = 'VRT';
 
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
-
-const typeButton = (page: Page, name: string) =>
-  page.getByRole('button', { name, exact: true });
-
-const selectType = (page: Page, name: string) => typeButton(page, name).click();
+const scopeStep = formStep(OfferFormSteps.SCOPE);
+const typeAndThemeStep = formStep(OfferFormSteps.TYPE);
+const locationStep = formStep(OfferFormSteps.LOCATION);
 
 const themesLabel = (page: Page) => page.getByText('Verfijn', { exact: true });
 
@@ -24,13 +21,13 @@ screenshotPages([
   {
     title: 'create scope event',
     path: CREATE_EVENT_PATH,
-    locator: formStep(SCOPE_STEP_NUMBER),
+    locator: scopeStep,
     fitContent: true,
   },
   {
     title: 'create type list',
     path: CREATE_EVENT_PATH,
-    locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
+    locator: typeAndThemeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await typeButton(page, 'Concert').waitFor();
@@ -39,7 +36,7 @@ screenshotPages([
   {
     title: 'create themes',
     path: CREATE_EVENT_PATH,
-    locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
+    locator: typeAndThemeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');
@@ -49,7 +46,7 @@ screenshotPages([
   {
     title: 'create type without themes',
     path: CREATE_EVENT_PATH,
-    locator: formStep(TYPE_AND_THEME_STEP_NUMBER),
+    locator: typeAndThemeStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Party of fuif');
@@ -60,12 +57,14 @@ screenshotPages([
   {
     title: 'create location place typeahead',
     path: CREATE_EVENT_PATH,
-    locator: formStep(LOCATION_STEP_NUMBER),
+    locator: locationStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');
-      await page.getByLabel('Gemeente', { exact: true }).fill('9000');
-      await page.getByRole('option', { name: '9000 Gent' }).click();
+      await chooseMunicipality(page, {
+        search: '9000',
+        municipality: '9000 Gent',
+      });
       await page
         .getByLabel('Kies een locatie', { exact: true })
         .fill(PLACE_TYPEAHEAD_SEARCH);
@@ -80,7 +79,7 @@ screenshotPages([
   {
     title: 'create location online',
     path: CREATE_EVENT_PATH,
-    locator: formStep(LOCATION_STEP_NUMBER),
+    locator: locationStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');
