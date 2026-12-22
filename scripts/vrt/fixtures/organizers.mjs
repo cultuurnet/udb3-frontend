@@ -225,26 +225,25 @@ const organizerCreatorFixture = {
   email: SIGNED_IN_PARTY.ownerEmail,
 };
 
-const approvedOwnership = (itemId, { ownerId, ownerEmail }) => ({
+const ownershipOf = (itemId, { ownerId, ownerEmail }) => ({
   id: `vrt-mock-ownership-${itemId}-${ownerId}`,
   itemId,
   itemType: 'organizer',
   ownerId,
   ownerEmail,
   requesterId: ownerId,
+});
+
+const approvedOwnership = (itemId, party) => ({
+  ...ownershipOf(itemId, party),
   state: 'approved',
   created: vrtDaysFromNow(-60).toISOString(),
   approvedDate: vrtDaysFromNow(-59).toISOString(),
   approvedByEmail: SIGNED_IN_PARTY.ownerEmail,
 });
 
-const requestedOwnership = (itemId, { ownerId, ownerEmail }) => ({
-  id: `vrt-mock-ownership-${itemId}-${ownerId}`,
-  itemId,
-  itemType: 'organizer',
-  ownerId,
-  ownerEmail,
-  requesterId: ownerId,
+const requestedOwnership = (itemId, party) => ({
+  ...ownershipOf(itemId, party),
   state: 'requested',
   created: vrtDaysFromNow(-3).toISOString(),
 });
