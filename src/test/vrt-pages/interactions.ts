@@ -77,6 +77,12 @@ export const chooseStreet = async (
     .waitFor();
 };
 
+export const waitForText =
+  (text: string | RegExp, options?: { exact?: boolean }) =>
+  async (page: Page) => {
+    await page.getByText(text, options).waitFor();
+  };
+
 // Common beforeScreenshot case: type into a search box, wait for the matching result to appear.
 export const fillAndWaitForText =
   (placeholder: string, value: string, expectedText: string) =>

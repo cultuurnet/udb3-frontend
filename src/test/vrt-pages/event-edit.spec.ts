@@ -1,7 +1,7 @@
-import { expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import { OfferFormSteps } from './constants';
-import { formStep } from './interactions';
+import { formStep, waitForText } from './interactions';
 import { screenshotPages } from './support';
 
 const EVENT_EDIT_PATH = '/events/vrt-mock-event-1/edit';
@@ -13,10 +13,6 @@ const scopeStep = formStep(OfferFormSteps.SCOPE);
 const additionalInformationStep = formStep(
   OfferFormSteps.ADDITIONAL_INFORMATION,
 );
-
-const waitForText = (text: string) => async (page: Page) => {
-  await page.getByText(text).waitFor();
-};
 
 const additionalInformationTab = {
   locator: additionalInformationStep,
