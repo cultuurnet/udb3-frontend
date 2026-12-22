@@ -1,8 +1,8 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
-import { formStep } from './interactions';
+import { fillDatePicker, formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_EVENT_PATH = '/create?scope=events';
@@ -37,14 +37,6 @@ const addDayButton = (page: Page) =>
 
 const dateInputs = (page: Page, label: string) =>
   calendarStep(page).getByLabel(label, { exact: true });
-
-const fillDatePicker = async (input: Locator, date: string) => {
-  await input.fill(date);
-  await input.press('Escape');
-  await expect(input).toBeFocused();
-  await input.blur();
-  await expect(input).toHaveValue(date);
-};
 
 screenshotPages([
   {

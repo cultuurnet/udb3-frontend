@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 import {
@@ -7,7 +7,7 @@ import {
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
-import { formStep } from './interactions';
+import { fillDatePicker, formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_PLACE_PATH = '/create?scope=places';
@@ -57,14 +57,6 @@ const addOpeningHours = async (page: Page) => {
   }
   await modal.getByRole('button', { name: 'Opslaan' }).click();
   await calendarStep(page).getByText('Wekelijks op:').waitFor();
-};
-
-const fillDatePicker = async (input: Locator, date: string) => {
-  await input.fill(date);
-  await input.press('Escape');
-  await expect(input).toBeFocused();
-  await input.blur();
-  await expect(input).toHaveValue(date);
 };
 
 const fillAddress = async (page: Page) => {

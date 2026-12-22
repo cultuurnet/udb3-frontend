@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import { formStep } from './interactions';
+import { fillDatePicker, formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_EVENT_PATH = '/create?scope=events';
@@ -23,17 +23,6 @@ const fillAgeRange = async (
   await step.getByLabel('Van', { exact: true }).fill(min);
   await step.getByLabel('Tot', { exact: true }).fill(max);
   await step.getByLabel('Tot', { exact: true }).blur();
-};
-
-const fillBirthdate = async (
-  page: Page,
-  { id, date }: { id: string; date: string },
-) => {
-  const input = page.locator(`#${id}`);
-  await input.fill(date);
-  await input.press('Escape');
-  await expect(input).toBeFocused();
-  await input.blur();
 };
 
 const presetsHint = (page: Page) =>
@@ -75,17 +64,8 @@ screenshotPages([
     beforeScreenshot: async (page) => {
       await openNameAndAgeStep(page);
       await page.getByTestId('age-input-mode-date_of_birth').click();
-      await fillBirthdate(page, {
-        id: 'age-birth-date-min',
-        date: '01/01/1980',
-      });
-      await fillBirthdate(page, {
-        id: 'age-birth-date-max',
-        date: '01/01/1990',
-      });
-      await expect(page.locator('#age-birth-date-max')).toHaveValue(
-        '01/01/1990',
-      );
+      await fillDatePicker(page.locator('#age-birth-date-min'), '01/01/1980');
+      await fillDatePicker(page.locator('#age-birth-date-max'), '01/01/1990');
       await expect(page.getByRole('dialog')).toHaveCount(0);
     },
   },
