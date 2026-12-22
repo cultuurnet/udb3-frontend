@@ -286,6 +286,8 @@ const allOrganizerIds = allOrganizers.map((organizer) =>
   parseOfferId(organizer['@id']),
 );
 
+// ownershipsPage ignores the sort param, so this list is built newest-first to
+// match the page's default -created sort. Reordering it reorders the baseline.
 const manageRequestedOwnerships = Array.from(
   { length: MANAGE_REQUESTED_OWNERSHIP_COUNT },
   (_, index) => ({
