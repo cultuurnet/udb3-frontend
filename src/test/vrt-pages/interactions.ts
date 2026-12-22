@@ -1,8 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { OfferFormSteps } from './constants';
+import type { Values } from '../../types/Values';
+import { OfferFormSteps, OrganizerFormSteps } from './constants';
 
-export const formStep = (stepNumber: number) => (page: Page) =>
+type FormStepNumber =
+  | Values<typeof OfferFormSteps>
+  | Values<typeof OrganizerFormSteps>;
+
+export const formStep = (stepNumber: FormStepNumber) => (page: Page) =>
   page.getByTestId(`step-${stepNumber}`);
 
 export const typeButton = (page: Page, name: string) =>
