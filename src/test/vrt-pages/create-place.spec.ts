@@ -9,6 +9,8 @@ import {
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
 import { OfferFormSteps } from './constants';
 import {
+  chooseMunicipality,
+  chooseStreet,
   fillDatePicker,
   formStep,
   selectType,
@@ -52,16 +54,9 @@ const addOpeningHours = async (page: Page) => {
 };
 
 const fillAddress = async (page: Page) => {
-  const step = addressStep(page);
-  await step.getByLabel('Gemeente', { exact: true }).fill(MUNICIPALITY_SEARCH);
-  await page.getByRole('option', { name: MUNICIPALITY, exact: true }).click();
-  const streetInput = step.getByLabel('Straat en nummer', { exact: true });
-  await streetInput.fill(STREET_TYPEAHEAD_SEARCH);
-  await page
-    .getByRole('option', { name: EXISTING_PLACES_STREET, exact: true })
-    .click();
-  await streetInput.blur();
-  await step.getByText(EXISTING_PLACE_NAME).waitFor();
+  await chooseMunicipality(page, MUNICIPALITY_SEARCH, MUNICIPALITY);
+  await chooseStreet(page, STREET_TYPEAHEAD_SEARCH, EXISTING_PLACES_STREET);
+  await addressStep(page).getByText(EXISTING_PLACE_NAME).waitFor();
 };
 
 screenshotPages([

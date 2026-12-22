@@ -3,7 +3,7 @@ import {
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
 import { OfferFormSteps } from './constants';
-import { formStep } from './interactions';
+import { chooseStreet, formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const PLACE_EDIT_PATH = '/places/vrt-mock-place-1/edit';
@@ -48,12 +48,7 @@ screenshotPages([
       await page
         .getByRole('button', { name: 'Wijzig straat en nummer', exact: true })
         .click();
-      const streetInput = page.getByLabel('Straat en nummer', { exact: true });
-      await streetInput.fill(STREET_TYPEAHEAD_SEARCH);
-      await page
-        .getByRole('option', { name: DUPLICATE_CHECK_STREET, exact: true })
-        .click();
-      await streetInput.blur();
+      await chooseStreet(page, STREET_TYPEAHEAD_SEARCH, DUPLICATE_CHECK_STREET);
       await page.getByTestId('alert-danger').waitFor();
     },
   },

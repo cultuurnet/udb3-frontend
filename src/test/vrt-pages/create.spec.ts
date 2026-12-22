@@ -1,7 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep, selectType, typeButton } from './interactions';
+import {
+  chooseMunicipality,
+  formStep,
+  selectType,
+  typeButton,
+} from './interactions';
 import { screenshotPages } from './support';
 
 const PLACE_TYPEAHEAD_SEARCH = 'VRT';
@@ -56,8 +61,7 @@ screenshotPages([
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');
-      await page.getByLabel('Gemeente', { exact: true }).fill('9000');
-      await page.getByRole('option', { name: '9000 Gent' }).click();
+      await chooseMunicipality(page, '9000', '9000 Gent');
       await page
         .getByLabel('Kies een locatie', { exact: true })
         .fill(PLACE_TYPEAHEAD_SEARCH);

@@ -51,6 +51,32 @@ export const fillDatePicker = async (input: Locator, date: string) => {
   await expect(input).toHaveValue(date);
 };
 
+export const chooseMunicipality = async (
+  page: Page,
+  search: string,
+  municipality: string,
+) => {
+  await page.getByLabel('Gemeente', { exact: true }).fill(search);
+  await page.getByRole('option', { name: municipality, exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Wijzig gemeente', exact: true })
+    .waitFor();
+};
+
+export const chooseStreet = async (
+  page: Page,
+  search: string,
+  street: string,
+) => {
+  const streetInput = page.getByLabel('Straat en nummer', { exact: true });
+  await streetInput.fill(search);
+  await page.getByRole('option', { name: street, exact: true }).click();
+  await streetInput.blur();
+  await page
+    .getByRole('button', { name: 'Wijzig straat en nummer', exact: true })
+    .waitFor();
+};
+
 // Common beforeScreenshot case: type into a search box, wait for the matching result to appear.
 export const fillAndWaitForText =
   (placeholder: string, value: string, expectedText: string) =>
