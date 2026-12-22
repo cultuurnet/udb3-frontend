@@ -76,6 +76,12 @@ const labelsSuggestionsFixture = pagedCollection(
 
 const labelsNoResultsFixture = pagedCollection([], 10);
 
+const labelsServerErrorFixture = {
+  type: 'about:blank',
+  title: 'VRT mock Internal Server Error',
+  status: 500,
+};
+
 export const labelsApiFixtures = [
   {
     method: 'GET',
@@ -94,6 +100,13 @@ export const labelsApiFixtures = [
     path: '/labels/',
     query: (params) => params.get('query') === 'geen-resultaten-mock',
     response: labelsNoResultsFixture,
+  },
+  {
+    method: 'GET',
+    path: '/labels/',
+    query: (params) => params.get('query') === 'fout-mock',
+    status: 500,
+    response: labelsServerErrorFixture,
   },
   {
     method: 'GET',
