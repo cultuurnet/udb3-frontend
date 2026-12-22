@@ -13,13 +13,16 @@ export const selectType = async (page: Page, name: string) => {
   await formStep(OfferFormSteps.CALENDAR)(page).waitFor();
 };
 
+export const turnOnSwitch = async (switchControl: Locator) => {
+  await switchControl.click();
+  await expect(switchControl).toBeChecked();
+  await switchControl.blur();
+};
+
 export const switchToCultuurkuur = async (page: Page) => {
-  const educationSwitch = page.getByLabel(
-    'Dit is een cultuureducatieve activiteit',
+  await turnOnSwitch(
+    page.getByLabel('Dit is een cultuureducatieve activiteit'),
   );
-  await educationSwitch.click();
-  await expect(educationSwitch).toBeChecked();
-  await educationSwitch.blur();
   await page
     .getByText(
       'Je activiteit zal verschijnen op cultuurkuur.be, het platform voor onderwijs & cultuur',

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { TAKEN_ORGANIZER_WEBSITE } from '../../../scripts/vrt/fixtures/organizers.mjs';
 import { OrganizerFormSteps } from './constants';
-import { formStep } from './interactions';
+import { formStep, turnOnSwitch } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_ORGANIZER_PATH = '/organizers/create';
@@ -71,11 +71,11 @@ screenshotPages([
     locator: nameAndUrlStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      const cultuurkuurSwitch = nameAndUrlStep(page).getByLabel(
-        'Deze organisatie heeft ook aanbod voor scholen',
+      await turnOnSwitch(
+        nameAndUrlStep(page).getByLabel(
+          'Deze organisatie heeft ook aanbod voor scholen',
+        ),
       );
-      await cultuurkuurSwitch.click();
-      await cultuurkuurSwitch.blur();
       await nameAndUrlStep(page)
         .getByText('Je organisatie zal verschijnen op cultuurkuur.be')
         .waitFor();
