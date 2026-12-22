@@ -81,7 +81,7 @@ export const chooseStreet = async (
 };
 
 export const waitForText =
-  (text: string | RegExp, options?: { exact?: boolean }) =>
+  (text: string | RegExp, options?: Parameters<Page['getByText']>[1]) =>
   async (page: Page) => {
     await page.getByText(text, options).waitFor();
   };
