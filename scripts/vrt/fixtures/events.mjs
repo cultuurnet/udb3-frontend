@@ -344,6 +344,22 @@ const vrtMockDeletedEvent = editRouteVariant({
   workflowStatus: 'DELETED',
 });
 
+const vrtMockPartlyTranslatedEvent = editRouteVariant({
+  id: 'vrt-mock-event-14',
+  name: {
+    nl: 'VRT mock evenement — deels vertaald',
+    fr: 'VRT mock évènement — partiellement traduit',
+  },
+  description: { nl: vrtMockEvent.description.nl },
+});
+
+const vrtMockTitleOnlyEvent = editRouteVariant({
+  id: 'vrt-mock-event-15',
+  nameNl: 'VRT mock evenement — enkel een titel',
+  description: undefined,
+  faqs: [],
+});
+
 const vrtDateFromNow = (days) =>
   vrtDaysFromNow(days).toISOString().slice(0, 10);
 
@@ -395,6 +411,8 @@ const eventsServedById = [
   vrtMockWithoutFaqEvent,
   vrtMockDeletedEvent,
   vrtMockPermanentEvent,
+  vrtMockPartlyTranslatedEvent,
+  vrtMockTitleOnlyEvent,
 ];
 
 const calendarSummaryById = {
