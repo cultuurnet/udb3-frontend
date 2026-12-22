@@ -1,9 +1,10 @@
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep, selectType } from './interactions';
+import { chooseSchoolLocation, formStep } from './interactions';
 import { screenshotPages } from './support';
 
+const CULTUURKUUR_TYPE = 'Spel of quiz';
 const EDUCATION_LEVELS_MODAL_TITLE = 'Onderwijsniveaus toevoegen';
 
 const locationStep = formStep(OfferFormSteps.LOCATION);
@@ -17,24 +18,8 @@ const educationLevelsModal = (page: Page) =>
     })
     .locator('.modal-content');
 
-const chooseCultuurkuurType = async (page: Page) => {
-  const educationSwitch = page.getByLabel(
-    'Dit is een cultuureducatieve activiteit',
-  );
-  await educationSwitch.click();
-  await expect(educationSwitch).toBeChecked();
-  await selectType(page, 'Spel of quiz');
-};
-
-const chooseSchoolLocation = async (page: Page) => {
-  await chooseCultuurkuurType(page);
-  await locationStep(page)
-    .getByRole('button', { name: 'Op een locatie in overleg met de school' })
-    .click();
-};
-
 const saveWithoutSelections = async (page: Page) => {
-  await chooseSchoolLocation(page);
+  await chooseSchoolLocation(page, CULTUURKUUR_TYPE);
   await page
     .getByLabel('Naam van de activiteit')
     .fill('VRT mock cultuurkuur activiteit');
@@ -72,7 +57,7 @@ screenshotPages([
     locator: educationLevelsModal,
     fitModal: true,
     beforeScreenshot: async (page) => {
-      await chooseSchoolLocation(page);
+      await chooseSchoolLocation(page, CULTUURKUUR_TYPE);
       await nameAndAgeStep(page)
         .getByRole('button', { name: EDUCATION_LEVELS_MODAL_TITLE })
         .click();

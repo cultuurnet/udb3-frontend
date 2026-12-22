@@ -1,7 +1,7 @@
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep, selectType } from './interactions';
+import { chooseSchoolLocation, formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const MODAL_TITLE = 'Provincie, regio of gemeente toevoegen';
@@ -16,15 +16,7 @@ const regionsModal = (page: Page) =>
     .locator('.modal-content');
 
 const openRegionsModal = async (page: Page) => {
-  const educationSwitch = page.getByLabel(
-    'Dit is een cultuureducatieve activiteit',
-  );
-  await educationSwitch.click();
-  await expect(educationSwitch).toBeChecked();
-  await selectType(page, 'Theatervoorstelling');
-  await locationStep(page)
-    .getByRole('button', { name: 'Op een locatie in overleg met de school' })
-    .click();
+  await chooseSchoolLocation(page, 'Theatervoorstelling');
   await locationStep(page).getByRole('button', { name: MODAL_TITLE }).click();
 };
 

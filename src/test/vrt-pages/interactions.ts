@@ -13,6 +13,36 @@ export const selectType = async (page: Page, name: string) => {
   await formStep(OfferFormSteps.CALENDAR)(page).waitFor();
 };
 
+export const switchToCultuurkuur = async (page: Page) => {
+  const educationSwitch = page.getByLabel(
+    'Dit is een cultuureducatieve activiteit',
+  );
+  await educationSwitch.click();
+  await expect(educationSwitch).toBeChecked();
+  await educationSwitch.blur();
+  await page
+    .getByText(
+      'Je activiteit zal verschijnen op cultuurkuur.be, het platform voor onderwijs & cultuur',
+    )
+    .waitFor();
+};
+
+export const chooseCultuurkuurType = async (page: Page, type: string) => {
+  await switchToCultuurkuur(page);
+  await selectType(page, type);
+};
+
+export const chooseSchoolLocation = async (page: Page, type: string) => {
+  await chooseCultuurkuurType(page, type);
+  const locationStep = formStep(OfferFormSteps.LOCATION)(page);
+  await locationStep
+    .getByRole('button', { name: 'Op een locatie in overleg met de school' })
+    .click();
+  await locationStep
+    .getByRole('button', { name: 'Provincie, regio of gemeente toevoegen' })
+    .waitFor();
+};
+
 export const fillDatePicker = async (input: Locator, date: string) => {
   await input.fill(date);
   await input.press('Escape');
