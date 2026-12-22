@@ -1,17 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
 import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const SCOPE_STEP_NUMBER = 1;
-const CALENDAR_STEP_NUMBER = 3;
-const LOCATION_STEP_NUMBER = 4;
-
-const scopeStep = formStep(SCOPE_STEP_NUMBER);
-const calendarStep = formStep(CALENDAR_STEP_NUMBER);
-const locationStep = formStep(LOCATION_STEP_NUMBER);
+const scopeStep = formStep(OfferFormSteps.SCOPE);
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
+const locationStep = formStep(OfferFormSteps.LOCATION);
 
 const switchToCultuurkuur = async (page: Page) => {
   const educationSwitch = page.getByLabel(

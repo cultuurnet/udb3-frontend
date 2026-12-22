@@ -1,13 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
 import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const CALENDAR_STEP_NUMBER = 3;
-
-const calendarStep = formStep(CALENDAR_STEP_NUMBER);
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
 
 const openCalendarStep = async (page: Page) => {
   await page

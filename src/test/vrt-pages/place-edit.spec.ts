@@ -2,16 +2,16 @@ import {
   DUPLICATE_CHECK_STREET,
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
+import { OfferFormSteps } from './constants';
 import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const PLACE_EDIT_PATH = '/places/vrt-mock-place-1/edit';
 
-const LOCATION_STEP_NUMBER = 4;
-const ADDITIONAL_INFORMATION_STEP_NUMBER = 6;
-
-const locationStep = formStep(LOCATION_STEP_NUMBER);
-const additionalInformationStep = formStep(ADDITIONAL_INFORMATION_STEP_NUMBER);
+const locationStep = formStep(OfferFormSteps.LOCATION);
+const additionalInformationStep = formStep(
+  OfferFormSteps.ADDITIONAL_INFORMATION,
+);
 
 const additionalInformationTab = {
   locator: additionalInformationStep,

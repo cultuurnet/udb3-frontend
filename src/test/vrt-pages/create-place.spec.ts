@@ -7,16 +7,11 @@ import {
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
+import { OfferFormSteps } from './constants';
 import { fillDatePicker, formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_PLACE_PATH = '/create?scope=places';
-
-const SCOPE_STEP_NUMBER = 1;
-const TYPE_STEP_NUMBER = 2;
-const CALENDAR_STEP_NUMBER = 3;
-const ADDRESS_STEP_NUMBER = 4;
-const NAME_AND_AGE_STEP_NUMBER = 5;
 
 const PLACE_TYPE = 'Bioscoop';
 
@@ -32,11 +27,11 @@ const PERIODIC_END_DATE = format(
   'dd/MM/yyyy',
 );
 
-const scopeStep = formStep(SCOPE_STEP_NUMBER);
-const typeStep = formStep(TYPE_STEP_NUMBER);
-const calendarStep = formStep(CALENDAR_STEP_NUMBER);
-const addressStep = formStep(ADDRESS_STEP_NUMBER);
-const nameAndAgeStep = formStep(NAME_AND_AGE_STEP_NUMBER);
+const scopeStep = formStep(OfferFormSteps.SCOPE);
+const typeStep = formStep(OfferFormSteps.TYPE);
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
+const addressStep = formStep(OfferFormSteps.LOCATION);
+const nameAndAgeStep = formStep(OfferFormSteps.NAME_AND_AGE);
 
 const typeButton = (page: Page) =>
   page.getByRole('button', { name: PLACE_TYPE, exact: true });

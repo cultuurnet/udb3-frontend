@@ -1,16 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
 import { formStep } from './interactions';
 import { screenshotPages } from './support';
-
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const LOCATION_STEP_NUMBER = 4;
 
 const MODAL_TITLE = 'Provincie, regio of gemeente toevoegen';
 const EXPANDED_REGION = 'Regio Antwerpen';
 
-const locationStep = formStep(LOCATION_STEP_NUMBER);
+const locationStep = formStep(OfferFormSteps.LOCATION);
 
 const regionsModal = (page: Page) =>
   page

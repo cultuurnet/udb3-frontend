@@ -1,19 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
 import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const SCOPE_STEP_NUMBER = 1;
-const TYPE_AND_THEME_STEP_NUMBER = 2;
-const LOCATION_STEP_NUMBER = 4;
-
 const PLACE_TYPEAHEAD_SEARCH = 'VRT';
 
-const scopeStep = formStep(SCOPE_STEP_NUMBER);
-const typeAndThemeStep = formStep(TYPE_AND_THEME_STEP_NUMBER);
-const locationStep = formStep(LOCATION_STEP_NUMBER);
+const scopeStep = formStep(OfferFormSteps.SCOPE);
+const typeAndThemeStep = formStep(OfferFormSteps.TYPE);
+const locationStep = formStep(OfferFormSteps.LOCATION);
 
 const typeButton = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });

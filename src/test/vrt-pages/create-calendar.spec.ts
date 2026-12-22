@@ -2,12 +2,9 @@ import { expect, type Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
+import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
 import { fillDatePicker, formStep } from './interactions';
 import { screenshotPages } from './support';
-
-const CREATE_EVENT_PATH = '/create?scope=events';
-
-const CALENDAR_STEP_NUMBER = 3;
 
 const MULTIPLE_DAYS_COUNT = 3;
 
@@ -18,7 +15,7 @@ const PERIODIC_END_DATE = format(
   'dd/MM/yyyy',
 );
 
-const calendarStep = formStep(CALENDAR_STEP_NUMBER);
+const calendarStep = formStep(OfferFormSteps.CALENDAR);
 
 const openCalendarStep = async (page: Page) => {
   await page.getByRole('button', { name: 'Concert', exact: true }).click();

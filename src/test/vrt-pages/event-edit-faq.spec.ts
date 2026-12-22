@@ -1,14 +1,15 @@
 import { expect, type Page } from '@playwright/test';
 
+import { OfferFormSteps } from './constants';
 import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const EVENT_WITH_FAQ_PATH = '/events/vrt-mock-event-1/edit#description';
 const EVENT_WITHOUT_FAQ_PATH = '/events/vrt-mock-event-11/edit#description';
 
-const ADDITIONAL_INFORMATION_STEP_NUMBER = 6;
-
-const additionalInformationStep = formStep(ADDITIONAL_INFORMATION_STEP_NUMBER);
+const additionalInformationStep = formStep(
+  OfferFormSteps.ADDITIONAL_INFORMATION,
+);
 
 const faqModal = (page: Page) =>
   page
