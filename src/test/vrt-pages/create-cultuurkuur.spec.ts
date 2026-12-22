@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep } from './interactions';
+import { formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
 
 const scopeStep = formStep(OfferFormSteps.SCOPE);
@@ -24,9 +24,7 @@ const switchToCultuurkuur = async (page: Page) => {
 
 const chooseCultuurkuurType = async (page: Page) => {
   await switchToCultuurkuur(page);
-  await page
-    .getByRole('button', { name: 'Theatervoorstelling', exact: true })
-    .click();
+  await selectType(page, 'Theatervoorstelling');
 };
 
 screenshotPages([

@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep } from './interactions';
+import { formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
 
 const MODAL_TITLE = 'Provincie, regio of gemeente toevoegen';
@@ -21,9 +21,7 @@ const openRegionsModal = async (page: Page) => {
   );
   await educationSwitch.click();
   await expect(educationSwitch).toBeChecked();
-  await page
-    .getByRole('button', { name: 'Theatervoorstelling', exact: true })
-    .click();
+  await selectType(page, 'Theatervoorstelling');
   await locationStep(page)
     .getByRole('button', { name: 'Op een locatie in overleg met de school' })
     .click();

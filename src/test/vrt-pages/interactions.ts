@@ -1,7 +1,17 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { OfferFormSteps } from './constants';
+
 export const formStep = (stepNumber: number) => (page: Page) =>
   page.getByTestId(`step-${stepNumber}`);
+
+export const typeButton = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true });
+
+export const selectType = async (page: Page, name: string) => {
+  await typeButton(page, name).click();
+  await formStep(OfferFormSteps.CALENDAR)(page).waitFor();
+};
 
 export const fillDatePicker = async (input: Locator, date: string) => {
   await input.fill(date);

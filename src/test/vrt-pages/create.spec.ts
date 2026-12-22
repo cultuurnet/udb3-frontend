@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep } from './interactions';
+import { formStep, selectType, typeButton } from './interactions';
 import { screenshotPages } from './support';
 
 const PLACE_TYPEAHEAD_SEARCH = 'VRT';
@@ -9,11 +9,6 @@ const PLACE_TYPEAHEAD_SEARCH = 'VRT';
 const scopeStep = formStep(OfferFormSteps.SCOPE);
 const typeAndThemeStep = formStep(OfferFormSteps.TYPE);
 const locationStep = formStep(OfferFormSteps.LOCATION);
-
-const typeButton = (page: Page, name: string) =>
-  page.getByRole('button', { name, exact: true });
-
-const selectType = (page: Page, name: string) => typeButton(page, name).click();
 
 const themesLabel = (page: Page) => page.getByText('Verfijn', { exact: true });
 

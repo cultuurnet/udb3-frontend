@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep } from './interactions';
+import { formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
 
 const EDUCATION_LEVELS_MODAL_TITLE = 'Onderwijsniveaus toevoegen';
@@ -23,7 +23,7 @@ const chooseCultuurkuurType = async (page: Page) => {
   );
   await educationSwitch.click();
   await expect(educationSwitch).toBeChecked();
-  await page.getByRole('button', { name: 'Spel of quiz', exact: true }).click();
+  await selectType(page, 'Spel of quiz');
 };
 
 const chooseSchoolLocation = async (page: Page) => {

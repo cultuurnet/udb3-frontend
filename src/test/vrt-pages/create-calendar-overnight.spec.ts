@@ -1,17 +1,10 @@
-import { expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { formStep } from './interactions';
+import { formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
 
 const calendarStep = formStep(OfferFormSteps.CALENDAR);
-
-const openCalendarStep = async (page: Page) => {
-  await page
-    .getByRole('button', { name: 'Kamp of vakantie', exact: true })
-    .click();
-  await calendarStep(page).waitFor();
-};
 
 screenshotPages([
   {
@@ -20,7 +13,7 @@ screenshotPages([
     locator: calendarStep,
     fitContent: true,
     beforeScreenshot: async (page) => {
-      await openCalendarStep(page);
+      await selectType(page, 'Kamp of vakantie');
       const overnightSwitch = calendarStep(page).getByLabel('Met overnachting');
       await overnightSwitch.click();
       await expect(overnightSwitch).toBeChecked();

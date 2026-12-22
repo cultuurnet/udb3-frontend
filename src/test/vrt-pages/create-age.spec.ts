@@ -1,13 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 
 import { CREATE_EVENT_PATH, OfferFormSteps } from './constants';
-import { fillDatePicker, formStep } from './interactions';
+import { fillDatePicker, formStep, selectType } from './interactions';
 import { screenshotPages } from './support';
 
 const nameAndAgeStep = formStep(OfferFormSteps.NAME_AND_AGE);
 
 const openNameAndAgeStep = async (page: Page) => {
-  await page.getByRole('button', { name: 'Concert', exact: true }).click();
+  await selectType(page, 'Concert');
   await page.getByRole('button', { name: 'Online', exact: true }).click();
   await nameAndAgeStep(page).waitFor();
 };
