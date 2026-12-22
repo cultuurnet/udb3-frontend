@@ -225,28 +225,35 @@ const organizerCreatorFixture = {
   email: SIGNED_IN_PARTY.ownerEmail,
 };
 
-const approvedOwnership = (itemId, { ownerId, ownerEmail }) => ({
+const ownershipOf = (itemId, { ownerId, ownerEmail }) => ({
   id: `vrt-mock-ownership-${itemId}-${ownerId}`,
   itemId,
   itemType: 'organizer',
   ownerId,
   ownerEmail,
   requesterId: ownerId,
+});
+
+const approvedOwnership = (itemId, party) => ({
+  ...ownershipOf(itemId, party),
   state: 'approved',
   created: vrtDaysFromNow(-60).toISOString(),
   approvedDate: vrtDaysFromNow(-59).toISOString(),
   approvedByEmail: SIGNED_IN_PARTY.ownerEmail,
 });
 
-const requestedOwnership = (itemId, { ownerId, ownerEmail }) => ({
-  id: `vrt-mock-ownership-${itemId}-${ownerId}`,
-  itemId,
-  itemType: 'organizer',
-  ownerId,
-  ownerEmail,
-  requesterId: ownerId,
+const requestedOwnership = (itemId, party) => ({
+  ...ownershipOf(itemId, party),
   state: 'requested',
   created: vrtDaysFromNow(-3).toISOString(),
+});
+
+const rejectedOwnership = (itemId, party) => ({
+  ...ownershipOf(itemId, party),
+  state: 'rejected',
+  created: vrtDaysFromNow(-10).toISOString(),
+  rejectedDate: vrtDaysFromNow(-9).toISOString(),
+  rejectedByEmail: SIGNED_IN_PARTY.ownerEmail,
 });
 
 // The page groups on state and renders an approved table and a pending one, so
@@ -268,6 +275,55 @@ const ownedOrganizerOwnershipsFixture = pagedCollection(
     approvedOwnership(parseOfferId(organizer['@id']), SIGNED_IN_PARTY),
   ),
 );
+
+// More than one page (14), so /manage/ownerships renders its pagination.
+const MANAGE_REQUESTED_OWNERSHIP_COUNT = 17;
+
+// Clear of vrt-mock-user-1 to -3, the parties above.
+const FIRST_MANAGE_APPLICANT_NUMBER = 10;
+
+const allOrganizerIds = allOrganizers.map((organizer) =>
+  parseOfferId(organizer['@id']),
+);
+
+// ownershipsPage ignores the sort param, so this list is built newest-first to
+// match the page's default -created sort. Reordering it reorders the baseline.
+const manageRequestedOwnerships = Array.from(
+  { length: MANAGE_REQUESTED_OWNERSHIP_COUNT },
+  (_, index) => ({
+    ...requestedOwnership(allOrganizerIds[index % allOrganizerIds.length], {
+      ownerId: `vrt-mock-user-${FIRST_MANAGE_APPLICANT_NUMBER + index}`,
+      ownerEmail: `vrt-mock-aanvrager-${FIRST_MANAGE_APPLICANT_NUMBER + index}@example.com`,
+    }),
+    created: vrtDaysFromNow(-(index + 1)).toISOString(),
+  }),
+);
+
+const manageApprovedOwnerships = [
+  approvedOwnership(OWNED_ORGANIZER_IDS[0], CO_OWNER_PARTY),
+  approvedOwnership(SUGGESTED_ORGANIZER_ID, APPLICANT_PARTY),
+  approvedOwnership(UITPAS_ORGANIZER_ID, SIGNED_IN_PARTY),
+];
+
+const manageRejectedOwnerships = [
+  rejectedOwnership(OWNED_ORGANIZER_IDS[1], APPLICANT_PARTY),
+  rejectedOwnership(SUGGESTED_ORGANIZER_ID, CO_OWNER_PARTY),
+];
+
+const manageOwnershipsByState = {
+  requested: manageRequestedOwnerships,
+  approved: manageApprovedOwnerships,
+  rejected: manageRejectedOwnerships,
+};
+
+const ownershipsPage = (ownerships, params) => {
+  const start = Number(params.get('start'));
+  const limit = Number(params.get('limit') ?? ownerships.length);
+  return {
+    ...pagedCollection(ownerships.slice(start, start + limit), limit),
+    totalItems: ownerships.length,
+  };
+};
 
 const ANY_ORGANIZER_PATH = /^\/organizers\/[^/]+$/;
 const ANY_ORGANIZER_PERMISSIONS_PATH = /^\/organizers\/[^/]+\/permissions$/;
@@ -365,5 +421,13 @@ export const organizersApiFixtures = [
     path: '/ownerships/',
     query: (params) => params.has('ownerId'),
     response: ownedOrganizerOwnershipsFixture,
+  },
+  {
+    method: 'GET',
+    path: '/ownerships/',
+    query: (params) =>
+      Object.hasOwn(manageOwnershipsByState, params.get('state')),
+    response: (params) =>
+      ownershipsPage(manageOwnershipsByState[params.get('state')], params),
   },
 ];
