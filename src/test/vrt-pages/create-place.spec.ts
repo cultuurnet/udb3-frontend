@@ -54,8 +54,14 @@ const addOpeningHours = async (page: Page) => {
 };
 
 const fillAddress = async (page: Page) => {
-  await chooseMunicipality(page, MUNICIPALITY_SEARCH, MUNICIPALITY);
-  await chooseStreet(page, STREET_TYPEAHEAD_SEARCH, EXISTING_PLACES_STREET);
+  await chooseMunicipality(page, {
+    search: MUNICIPALITY_SEARCH,
+    municipality: MUNICIPALITY,
+  });
+  await chooseStreet(page, {
+    search: STREET_TYPEAHEAD_SEARCH,
+    street: EXISTING_PLACES_STREET,
+  });
   await addressStep(page).getByText(EXISTING_PLACE_NAME).waitFor();
 };
 

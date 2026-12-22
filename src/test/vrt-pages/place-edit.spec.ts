@@ -48,7 +48,10 @@ screenshotPages([
       await page
         .getByRole('button', { name: 'Wijzig straat en nummer', exact: true })
         .click();
-      await chooseStreet(page, STREET_TYPEAHEAD_SEARCH, DUPLICATE_CHECK_STREET);
+      await chooseStreet(page, {
+        search: STREET_TYPEAHEAD_SEARCH,
+        street: DUPLICATE_CHECK_STREET,
+      });
       await page.getByTestId('alert-danger').waitFor();
     },
   },

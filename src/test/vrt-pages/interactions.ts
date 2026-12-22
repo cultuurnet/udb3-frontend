@@ -61,8 +61,7 @@ export const fillDatePicker = async (input: Locator, date: string) => {
 
 export const chooseMunicipality = async (
   page: Page,
-  search: string,
-  municipality: string,
+  { search, municipality }: { search: string; municipality: string },
 ) => {
   await page.getByLabel('Gemeente', { exact: true }).fill(search);
   await page.getByRole('option', { name: municipality, exact: true }).click();
@@ -73,8 +72,7 @@ export const chooseMunicipality = async (
 
 export const chooseStreet = async (
   page: Page,
-  search: string,
-  street: string,
+  { search, street }: { search: string; street: string },
 ) => {
   const streetInput = page.getByLabel('Straat en nummer', { exact: true });
   await streetInput.fill(search);

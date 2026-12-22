@@ -61,7 +61,10 @@ screenshotPages([
     fitContent: true,
     beforeScreenshot: async (page) => {
       await selectType(page, 'Concert');
-      await chooseMunicipality(page, '9000', '9000 Gent');
+      await chooseMunicipality(page, {
+        search: '9000',
+        municipality: '9000 Gent',
+      });
       await page
         .getByLabel('Kies een locatie', { exact: true })
         .fill(PLACE_TYPEAHEAD_SEARCH);
