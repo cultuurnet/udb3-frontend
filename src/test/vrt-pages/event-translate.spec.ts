@@ -5,7 +5,7 @@ import { screenshotPages } from './support';
 const PARTLY_TRANSLATED_EVENT_PATH = '/events/vrt-mock-event-14/translate';
 const TITLE_ONLY_EVENT_PATH = '/events/vrt-mock-event-15/translate';
 
-const TRANSLATION_LANGUAGE_COUNT = 3;
+const EDITABLE_TRANSLATION_COUNT = 3;
 
 const selectTab = async (page: Page, name: string) => {
   const tab = page.getByRole('tab', { name });
@@ -14,7 +14,7 @@ const selectTab = async (page: Page, name: string) => {
   await expect(tab).toHaveAttribute('aria-selected', 'true');
   await expect(
     page.getByRole('tabpanel').getByRole('textbox', { name: 'rdw-editor' }),
-  ).toHaveCount(TRANSLATION_LANGUAGE_COUNT);
+  ).toHaveCount(EDITABLE_TRANSLATION_COUNT);
 };
 
 screenshotPages([
