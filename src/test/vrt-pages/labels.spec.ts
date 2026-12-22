@@ -25,4 +25,13 @@ screenshotPages([
       'Geen labels gevonden.',
     ),
   },
+  {
+    title: 'labels error',
+    path: '/manage/labels',
+    beforeScreenshot: fillAndWaitForText(
+      SEARCH_PLACEHOLDER,
+      'fout-mock',
+      'VRT mock Internal Server Error',
+    ),
+  },
 ]);
