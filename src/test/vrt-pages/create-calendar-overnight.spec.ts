@@ -1,13 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_EVENT_PATH = '/create?scope=events';
 
 const CALENDAR_STEP_NUMBER = 3;
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
 
 const calendarStep = formStep(CALENDAR_STEP_NUMBER);
 

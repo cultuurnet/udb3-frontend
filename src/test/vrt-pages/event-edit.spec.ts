@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const EVENT_EDIT_PATH = '/events/vrt-mock-event-1/edit';
@@ -10,10 +11,9 @@ const EVENT_WITHOUT_ORGANIZER_EDIT_PATH = '/events/vrt-mock-event-10/edit';
 const SCOPE_STEP_NUMBER = 1;
 const ADDITIONAL_INFORMATION_STEP_NUMBER = 6;
 
-const scopeStep = (page: Page) => page.getByTestId(`step-${SCOPE_STEP_NUMBER}`);
+const scopeStep = formStep(SCOPE_STEP_NUMBER);
 
-const additionalInformationStep = (page: Page) =>
-  page.getByTestId(`step-${ADDITIONAL_INFORMATION_STEP_NUMBER}`);
+const additionalInformationStep = formStep(ADDITIONAL_INFORMATION_STEP_NUMBER);
 
 const waitForText = (text: string) => async (page: Page) => {
   await page.getByText(text).waitFor();

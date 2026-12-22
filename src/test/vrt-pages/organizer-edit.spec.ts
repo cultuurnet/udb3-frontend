@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const ORGANIZER_EDIT_PATH = '/organizers/vrt-mock-organizer-1/edit';
@@ -7,8 +8,7 @@ const CULTUURKUUR_ORGANIZER_EDIT_PATH = '/organizers/vrt-mock-organizer-3/edit';
 
 const ADDITIONAL_INFORMATION_STEP_NUMBER = 2;
 
-const additionalInformationStep = (page: Page) =>
-  page.getByTestId(`step-${ADDITIONAL_INFORMATION_STEP_NUMBER}`);
+const additionalInformationStep = formStep(ADDITIONAL_INFORMATION_STEP_NUMBER);
 
 const waitForText = (text: string) => async (page: Page) => {
   await page.getByText(text).waitFor();

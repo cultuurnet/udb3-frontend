@@ -7,6 +7,7 @@ import {
   STREET_TYPEAHEAD_SEARCH,
 } from '../../../scripts/vrt/fixtures/addresses.mjs';
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_PLACE_PATH = '/create?scope=places';
@@ -30,9 +31,6 @@ const PERIODIC_END_DATE = format(
   vrtDaysFromNow(PERIODIC_LENGTH_IN_DAYS),
   'dd/MM/yyyy',
 );
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
 
 const calendarStep = formStep(CALENDAR_STEP_NUMBER);
 const addressStep = formStep(ADDRESS_STEP_NUMBER);

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { TAKEN_ORGANIZER_WEBSITE } from '../../../scripts/vrt/fixtures/organizers.mjs';
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_ORGANIZER_PATH = '/organizers/create';
@@ -9,9 +10,6 @@ const NAME_AND_URL_STEP_NUMBER = 1;
 
 const FREE_ORGANIZER_WEBSITE = 'https://vrt-mock-vrije-website.example.com';
 const INVALID_ORGANIZER_WEBSITE = 'vrt-mock-geen-url';
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
 
 const nameAndUrlStep = formStep(NAME_AND_URL_STEP_NUMBER);
 

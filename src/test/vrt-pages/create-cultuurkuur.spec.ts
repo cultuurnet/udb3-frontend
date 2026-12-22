@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_EVENT_PATH = '/create?scope=events';
@@ -7,9 +8,6 @@ const CREATE_EVENT_PATH = '/create?scope=events';
 const SCOPE_STEP_NUMBER = 1;
 const CALENDAR_STEP_NUMBER = 3;
 const LOCATION_STEP_NUMBER = 4;
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
 
 const switchToCultuurkuur = async (page: Page) => {
   const educationSwitch = page.getByLabel(

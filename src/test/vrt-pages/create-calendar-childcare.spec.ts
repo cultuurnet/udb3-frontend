@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_EVENT_PATH = '/create?scope=events';
@@ -11,9 +12,6 @@ const ACTIVITY_HOURS = { start: '10:00', end: '16:00' };
 const CHILDCARE_OUTSIDE_ACTIVITY = { start: '08:00', end: '18:00' };
 
 const CHILDCARE_INSIDE_ACTIVITY = { start: '11:00', end: '15:00' };
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
 
 const calendarStep = formStep(CALENDAR_STEP_NUMBER);
 

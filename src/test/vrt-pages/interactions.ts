@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test';
 
+export const formStep = (stepNumber: number) => (page: Page) =>
+  page.getByTestId(`step-${stepNumber}`);
+
 // Common beforeScreenshot case: type into a search box, wait for the matching result to appear.
 export const fillAndWaitForText =
   (placeholder: string, value: string, expectedText: string) =>

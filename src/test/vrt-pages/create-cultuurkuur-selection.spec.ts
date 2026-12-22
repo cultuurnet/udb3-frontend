@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_EVENT_PATH = '/create?scope=events';
@@ -8,9 +9,6 @@ const LOCATION_STEP_NUMBER = 4;
 const NAME_AND_AGE_STEP_NUMBER = 5;
 
 const EDUCATION_LEVELS_MODAL_TITLE = 'Onderwijsniveaus toevoegen';
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
 
 const locationStep = formStep(LOCATION_STEP_NUMBER);
 const nameAndAgeStep = formStep(NAME_AND_AGE_STEP_NUMBER);

@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 import { vrtDaysFromNow } from '../../../scripts/vrt/pins/clock.mjs';
+import { formStep } from './interactions';
 import { screenshotPages } from './support';
 
 const CREATE_EVENT_PATH = '/create?scope=events';
@@ -16,9 +17,6 @@ const PERIODIC_END_DATE = format(
   vrtDaysFromNow(PERIODIC_LENGTH_IN_DAYS),
   'dd/MM/yyyy',
 );
-
-const formStep = (stepNumber: number) => (page: Page) =>
-  page.getByTestId(`step-${stepNumber}`);
 
 const calendarStep = formStep(CALENDAR_STEP_NUMBER);
 
