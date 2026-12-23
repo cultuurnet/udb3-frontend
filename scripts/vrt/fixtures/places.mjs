@@ -208,8 +208,9 @@ const placeByIdFixtures = placesServedById.map((place) => ({
 // Every /places/ search shares one path, so each entry narrows on what only
 // its caller sends: the typeahead's text, the existing-places lookup's street
 // text, the duplicate check's street, and the by-creator q's prefix — never the
-// rest of q, which holds the signed-in user's id. Other duplicate checks and
-// existing-places lookups on other streets fall through.
+// rest of q, which holds the signed-in user's id. Existing-places lookups on
+// other streets find nothing: edit pages run them for the place's own street but
+// never render the result. Other duplicate checks fall through.
 export const placesApiFixtures = [
   {
     method: 'GET',
@@ -222,6 +223,12 @@ export const placesApiFixtures = [
     path: '/places/',
     query: (params) => params.get('text') === `*${EXISTING_PLACES_STREET}*`,
     response: pagedCollection([existingPlaceOnStreet]),
+  },
+  {
+    method: 'GET',
+    path: '/places/',
+    query: (params) => params.has('text'),
+    response: pagedCollection([]),
   },
   {
     method: 'GET',
